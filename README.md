@@ -2,6 +2,11 @@
 
 纯静态、本地运行的表情包工具，免注册、不上传照片。
 
+## 线上地址
+
+- 手机 / Pad：<https://feifeigongzhu123.github.io/emoji-studio/>
+- 仓库：<https://github.com/feifeigongzhu123/emoji-studio>
+
 ## 三个工具
 
 1. **一句话定制**：输入一句话，按关键词匹配生成 4/10/20/40 张贴纸，支持多巴胺/Y2K/手帐风格。
