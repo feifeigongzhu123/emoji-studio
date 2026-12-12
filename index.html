@@ -1,0 +1,3666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ee">
+<title>表情工坊 · 免注册本地版</title>
+<style>
+  :root{
+    --bg:#f6f3ee;
+    --card:#fffdf9;
+    --ink:#2b2622;
+    --muted:#8a817a;
+    --line:#e9e2d9;
+    --accent:#ff6b4a;
+    --accent2:#6c5ce7;
+    --shadow:0 12px 34px rgba(70,45,20,.09);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 560px at 8% -10%, #ffe6d2 0%, transparent 60%),
+      radial-gradient(900px 520px at 100% 0%, #e7e1ff 0%, transparent 55%),
+      var(--bg);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 40px}
+  header{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:12px 0;
+    background:rgba(246,243,238,.82);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:46px;height:46px;border-radius:15px;background:#fff;
+    display:grid;place-items:center;font-size:27px;box-shadow:var(--shadow);
+    flex:none;
+  }
+  h1{font-size:19px;line-height:1.15;margin:0;letter-spacing:-.01em}
+  .sub{font-size:11.5px;color:var(--muted);margin:3px 0 0}
+  .tabs{
+    margin-left:auto;display:flex;gap:4px;background:#ece5db;padding:4px;border-radius:14px;
+    flex:1 1 260px;max-width:340px;
+  }
+  .tab{
+    flex:1;border:0;background:transparent;border-radius:10px;padding:10px 8px;
+    font:600 13.5px/1 inherit;color:#7b7066;cursor:pointer;transition:.18s;
+  }
+  .tab.active{background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.07)}
+  main{margin-top:6px}
+  .tool{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:18px;align-items:start}
+  @media(max-width:900px){
+    .tool{grid-template-columns:1fr;gap:14px}
+    .stage-col{position:static !important}
+    .tabs{max-width:none}
+    header{gap:10px}
+  }
+  .stage-col{position:sticky;top:86px}
+  .canvas-card,.panel{
+    background:var(--card);border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);
+  }
+  .canvas-card{padding:14px;position:relative}
+  .jump-input{
+    display:none;position:absolute;top:10px;right:10px;z-index:3;
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:9px 13px;font:700 12px/1 inherit;color:var(--ink);
+    box-shadow:0 6px 16px rgba(70,45,20,.12);cursor:pointer;
+  }
+  @media(max-width:900px){.jump-input{display:inline-flex;align-items:center;gap:4px}}
+  .cut-details{
+    margin-top:10px;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;
+  }
+  .cut-details summary{
+    cursor:pointer;font:700 12.5px/1.4 inherit;color:var(--ink);
+    list-style-position:inside;
+  }
+  .cut-details[open] summary{margin-bottom:10px}
+  .canvas-wrap{
+    position:relative;border-radius:16px;overflow:hidden;max-width:560px;margin:0 auto;
+    background-color:#f1ece4;
+    background-image:
+      linear-gradient(45deg,#e6dfd5 25%,transparent 25%),
+      linear-gradient(-45deg,#e6dfd5 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#e6dfd5 75%),
+      linear-gradient(-45deg,transparent 75%,#e6dfd5 75%);
+    background-size:18px 18px;
+    background-position:0 0,0 9px,9px -9px,-9px 0;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);
+  }
+  canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  .stage-actions{display:flex;gap:8px;align-items:center;margin-top:12px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:13px;padding:12px 14px;font:700 13.5px/1 inherit;
+    cursor:pointer;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s;
+    min-height:46px;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{
+    background:linear-gradient(135deg,#ff7a59,#ff5a3c);color:#fff;border-color:transparent;
+    box-shadow:0 8px 18px rgba(255,90,60,.28);
+  }
+  .btn-ghost:hover{background:#faf6f0}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .stage-actions .btn{flex:1}
+  .size-pill{
+    flex:none;font-size:11.5px;color:var(--muted);border:1px dashed var(--line);
+    border-radius:999px;padding:8px 10px;white-space:nowrap;
+  }
+  .hint{font-size:12px;line-height:1.55;color:var(--muted);margin:10px 2px 0}
+  .panel{padding:18px}
+  .sec{padding-bottom:16px;margin-bottom:16px;border-bottom:1px dashed var(--line)}
+  .sec:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+  .sec h3{font-size:12px;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:800}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:9px 13px;font:600 12.5px/1 inherit;color:#4d443d;cursor:pointer;
+    min-height:38px;transition:.15s;
+  }
+  .chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+  .swatches{display:flex;flex-wrap:wrap;gap:9px}
+  .swatch{
+    width:38px;height:38px;border-radius:50%;border:3px solid #fff;cursor:pointer;
+    box-shadow:0 0 0 1px var(--line);transition:.15s;padding:0;
+  }
+  .swatch.active{box-shadow:0 0 0 3px var(--accent);transform:scale(1.06)}
+  .field{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px;font-weight:600}
+  input[type=text],select{
+    width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;font:500 14px/1.2 inherit;color:var(--ink);outline:none;
+  }
+  input[type=text]:focus,select:focus{border-color:#ffb6a5;box-shadow:0 0 0 3px rgba(255,107,74,.12)}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0;height:30px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end}
+  .color-field{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted);font-weight:700}
+  input[type=color]{
+    width:48px;height:44px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:4px;cursor:pointer;
+  }
+  .file-btn{flex:1;position:relative;overflow:hidden}
+  .file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+  .emoji-btn{
+    aspect-ratio:1;border:1px solid var(--line);background:#fff;border-radius:11px;
+    font-size:23px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;
+    font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+  }
+  .emoji-btn:hover{background:#faf5ee}
+  .emoji-btn.active{box-shadow:0 0 0 2px var(--accent);border-color:transparent}
+  textarea{
+    width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;font:500 14px/1.55 inherit;color:var(--ink);outline:none;
+    min-height:86px;resize:vertical;
+  }
+  textarea:focus{border-color:#ffb6a5;box-shadow:0 0 0 3px rgba(255,107,74,.12)}
+  .custom-grid{display:grid;grid-template-columns:210px minmax(0,1fr);gap:14px;align-items:start}
+  .custom-item{min-width:0}
+  .custom-item h4{
+    font-size:11.5px;letter-spacing:.06em;color:var(--muted);
+    margin:0 0 8px;font-weight:800;text-align:center;
+  }
+  .custom-item .canvas-wrap{max-width:none}
+  .custom-item .btn{width:100%;margin-top:10px;min-height:42px;padding:10px;font-size:12.5px}
+  @media(max-width:560px){
+    .custom-grid{grid-template-columns:1fr;gap:16px}
+    .custom-item:first-child{max-width:220px;margin:0 auto;width:100%}
+  }
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+    background:rgba(43,38,34,.94);color:#fff;font:600 13px/1.4 inherit;
+    padding:11px 16px;border-radius:12px;z-index:60;opacity:0;pointer-events:none;
+    transition:.22s;max-width:86vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal{
+    position:fixed;inset:0;z-index:50;background:rgba(30,24,20,.45);
+    display:grid;place-items:center;padding:18px;backdrop-filter:blur(6px);
+  }
+  .modal[hidden]{display:none}
+  .modal-card{
+    width:min(420px,100%);max-height:92vh;overflow:auto;background:var(--card);
+    border-radius:24px;padding:16px;box-shadow:0 30px 80px rgba(0,0,0,.3);
+  }
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .modal-head h3{margin:0;font-size:16px}
+  .icon-btn{
+    border:0;background:#f1ece4;width:36px;height:36px;border-radius:50%;
+    font-size:15px;cursor:pointer;color:var(--ink);
+  }
+  .result-wrap{
+    border-radius:16px;overflow:hidden;display:grid;place-items:center;
+    background-color:#f1ece4;
+    background-image:
+      linear-gradient(45deg,#e6dfd5 25%,transparent 25%),
+      linear-gradient(-45deg,#e6dfd5 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#e6dfd5 75%),
+      linear-gradient(-45deg,transparent 75%,#e6dfd5 75%);
+    background-size:18px 18px;
+    background-position:0 0,0 9px,9px -9px,-9px 0;
+    padding:8px;
+  }
+  .result-wrap img{max-width:100%;max-height:52vh;display:block;border-radius:8px}
+  .modal-card .btn{width:100%;margin-top:12px}
+  footer{margin-top:26px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3fbf7f;margin-right:6px;vertical-align:1px}
+  #faceTab:not([hidden]){display:block!important;padding:0}
+  #faceTab>.stage-col,#faceTab>.panel{display:none!important}
+  #faceTab iframe{width:100%;height:calc(100vh - 150px);min-height:620px;border:0;border-radius:24px;background:#f7f3ea;display:block}
+  @media(max-width:760px){#faceTab iframe{height:calc(100vh - 130px);min-height:560px}}
+  #stickerTab:not([hidden]){display:block!important;padding:0}
+  #stickerTab>.stage-col,#stickerTab>.panel{display:none!important}
+  #stickerTab iframe{width:100%;height:2300px;border:0;border-radius:24px;background:#f7f3ea;display:block}
+  @media(max-width:760px){#stickerTab iframe{height:2800px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">😊</div>
+      <div>
+        <h1>表情工坊</h1>
+        <p class="sub">照片不上传 · 免注册 · 本地处理</p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="工具切换">
+      <button class="tab active" data-tab="custom" role="tab" aria-selected="true">一句话定制</button>
+      <button class="tab" data-tab="face" role="tab" aria-selected="false">Emoji 捏脸</button>
+      <button class="tab" data-tab="sticker" role="tab" aria-selected="false">表情包制作</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= Emoji 捏脸 ================= -->
+    <section class="tool" id="faceTab" hidden>
+      <iframe id="newFaceFrame" src="face-maker.html?embed=face" title="新版 Emoji 捏脸" loading="lazy"></iframe>
+      <div class="stage-col">
+        <div class="canvas-card">
+          <div class="canvas-wrap"><canvas id="faceCanvas" width="512" height="512" aria-label="Emoji 预览"></canvas></div>
+          <div class="stage-actions">
+            <button class="btn btn-ghost" id="faceRandom">🎲 随机</button>
+            <button class="btn btn-ghost" id="faceReset">↺ 重置</button>
+            <button class="btn btn-primary" id="faceSave">⬇️ 保存</button>
+          </div>
+          <p class="hint">纯 Canvas 矢量绘制，是非 AI 的「拼部件」玩法。导出透明底 PNG，手机上长按保存即可。</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="sec"><h3>肤色</h3><div class="swatches" id="skinRow"></div></div>
+        <div class="sec"><h3>眼睛</h3><div class="chips" id="eyeRow"></div></div>
+        <div class="sec"><h3>嘴巴</h3><div class="chips" id="mouthRow"></div></div>
+        <div class="sec"><h3>眉毛</h3><div class="chips" id="browRow"></div></div>
+        <div class="sec"><h3>加料</h3><div class="chips" id="extraRow"></div></div>
+        <div class="sec"><h3>背景</h3><div class="chips" id="bgRow"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= 表情包制作 ================= -->
+    <section class="tool" id="stickerTab" hidden>
+      <iframe id="newStickerFrame" src="face-maker.html?embed=photo" title="照片生成 8 个表情" loading="lazy"></iframe>
+      <div class="stage-col">
+        <div class="canvas-card">
+          <div class="canvas-wrap"><canvas id="stickerCanvas" width="512" height="512" aria-label="表情包预览"></canvas></div>
+          <div class="stage-actions">
+            <span class="size-pill" id="sizePill">512 × 512</span>
+            <button class="btn btn-primary" id="savePng">⬇️ PNG</button>
+            <button class="btn btn-ghost" id="saveWebp">WebP</button>
+          </div>
+          <p class="hint" id="stickerHint">不选照片也能用：直接加文字和 emoji，就是一张透明底表情。</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="sec">
+          <h3>照片 → 表情包</h3>
+          <div class="row">
+            <label class="btn btn-ghost file-btn">📷 选择照片<input id="fileInput" type="file" accept="image/*"></label>
+            <button class="btn btn-ghost" id="recropBtn" hidden>重新裁剪</button>
+            <button class="btn btn-primary" id="commitBtn" hidden>应用</button>
+          </div>
+          <div id="cropControls" hidden>
+            <label class="field">缩放 <span id="zoomVal">1.0×</span></label>
+            <input id="zoomRange" type="range" min="1" max="3" step="0.01" value="1">
+          </div>
+          <details id="cutControls" class="cut-details" hidden>
+            <summary>抠图 / 去背景（可选）</summary>
+            <label class="field">抠图容差 <span id="tolVal">45</span></label>
+            <input id="tolRange" type="range" min="5" max="120" value="45">
+            <div class="row" style="margin-top:10px">
+              <button class="btn btn-ghost" id="cutModeBtn" style="flex:1">抠图模式：关</button>
+              <button class="btn btn-ghost" id="undoBtn" style="flex:1">↶ 撤销</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="sec">
+          <h3>一键变表情包</h3>
+          <div class="chips" id="styleRow">
+            <button class="chip active" data-style="meme">表情包</button>
+            <button class="chip" data-style="sticker">白边贴纸</button>
+            <button class="chip" data-style="anime">动漫</button>
+            <button class="chip" data-style="photocard">小卡</button>
+            <button class="chip" data-style="collage">贴纸拼贴</button>
+            <button class="chip" data-style="polaroid">拍立得</button>
+            <button class="chip" data-style="bighead">大头贴</button>
+            <button class="chip" data-style="none">原图</button>
+          </div>
+          <p class="hint">选照片会自动套上「表情包」漫画效果；也可以换白边贴纸、小卡、动漫等。照片不会上传。</p>
+          <div id="animeControls" hidden>
+            <label class="field">动漫强度 <span id="animeStrengthVal">70%</span></label>
+            <input id="animeStrength" type="range" min="0" max="100" value="70">
+            <p class="hint">默认 70% 是柔和卡通感；手机建议先用 30–50%，觉得吓人就调低，100% 是纯动漫风。</p>
+            <label class="field" style="margin-top:12px">动漫模型（不是调色）</label>
+            <div class="chips" id="animeModelRow">
+              <button class="chip" data-amodel="face">2D 动漫</button>
+              <button class="chip active" data-amodel="hayao">吉卜力</button>
+            </div>
+            <p class="hint">吉卜力模型约 4MB，通常更快；2D 动漫约 8.6MB，较慢。手机首次需下载模型，转换时别锁屏；实际用时会显示在下方。</p>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>文字</h3>
+          <label class="field" for="topText">顶部文字</label>
+          <input id="topText" type="text" placeholder="例如：今天也要开心" autocomplete="off">
+          <label class="field" for="bottomText">底部文字</label>
+          <input id="bottomText" type="text" placeholder="例如：打工人" autocomplete="off">
+          <div class="grid2">
+            <div>
+              <label class="field">字号 <span id="fontSizeVal">46</span></label>
+              <input id="fontSize" type="range" min="18" max="90" value="46">
+            </div>
+            <div>
+              <label class="field">描边 <span id="strokeVal">9</span></label>
+              <input id="strokeRange" type="range" min="0" max="18" value="9">
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <label class="color-field">文字颜色<input id="textColor" type="color" value="#ffffff"></label>
+            <label class="color-field">描边颜色<input id="strokeColor" type="color" value="#000000"></label>
+            <label class="color-field" style="flex:1;min-width:120px">字体
+              <select id="fontSelect">
+                <option value="sans">黑体（粗）</option>
+                <option value="serif">宋体</option>
+                <option value="kai">楷体</option>
+                <option value="round">圆体</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>贴纸 emoji</h3>
+          <div class="emoji-grid" id="emojiGrid"></div>
+          <div id="overlayControls" hidden>
+            <div class="grid2">
+              <div>
+                <label class="field">大小 <span id="ovSizeVal">110</span></label>
+                <input id="ovSize" type="range" min="40" max="220" value="110">
+              </div>
+              <div>
+                <label class="field">旋转 <span id="ovRotVal">0°</span></label>
+                <input id="ovRot" type="range" min="-180" max="180" value="0">
+              </div>
+            </div>
+            <button class="btn btn-ghost" id="ovRemove" style="width:100%;margin-top:10px">移除贴纸</button>
+            <p class="hint">在画布上直接拖动 emoji，可以换位置。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 一句话定制 ================= -->
+    <section class="tool" id="customTab">
+      <div class="stage-col">
+        <div class="canvas-card">
+          <button class="jump-input" id="jumpInput">写一句话 →</button>
+          <div class="custom-grid">
+            <div class="custom-item">
+              <h4>主贴纸</h4>
+              <div class="canvas-wrap"><canvas id="customEmojiCanvas" width="512" height="512" aria-label="主贴纸预览"></canvas></div>
+              <button class="btn btn-ghost" id="saveCustomEmoji">⬇️ 保存</button>
+            </div>
+            <div class="custom-item">
+              <h4>贴纸包</h4>
+              <div class="canvas-wrap"><canvas id="customStickerCanvas" width="512" height="512" aria-label="贴纸包预览"></canvas></div>
+              <button class="btn btn-primary" id="saveCustomSticker">⬇️ 保存</button>
+            </div>
+          </div>
+          <p class="hint" id="customHint">输入一句话，生成一整张贴纸包：主贴纸 + 小贴纸 + 文案。点「换一换」换配色和组合。</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="sec">
+          <h3>输入一句话</h3>
+          <textarea id="customText" maxlength="60" rows="3" placeholder="例如：尊嘟假嘟 / 我真的会谢 / 早八人"></textarea>
+          <div class="chips" id="exampleRow" style="margin-top:10px"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn-primary" id="customGenerate" style="flex:1">生成</button>
+            <button class="btn btn-ghost" id="customShuffle" style="flex:1">🎲 换一换</button>
+          </div>
+          <p class="hint" id="moodHint">按关键词规则匹配，不用 AI；emoji 素材联网加载。</p>
+        </div>
+        <div class="sec">
+          <h3>贴纸数量</h3>
+          <div class="chips" id="countRow">
+            <button class="chip" data-count="4">4 张</button>
+            <button class="chip active" data-count="10">10 张</button>
+            <button class="chip" data-count="20">20 张</button>
+            <button class="chip" data-count="40">40 张</button>
+          </div>
+          <p class="hint">10 张是 1 张主贴纸 + 9 张小贴纸；40 张会导出 2048 大图，单张贴纸会变小。</p>
+        </div>
+        <div class="sec">
+          <h3>贴纸风格</h3>
+          <div class="chips" id="customStyleRow">
+            <button class="chip active" data-cstyle="dopamine">多巴胺</button>
+            <button class="chip" data-cstyle="y2k">Y2K</button>
+            <button class="chip" data-cstyle="diary">手账</button>
+          </div>
+          <p class="hint">多巴胺：亮色+白边贴纸；Y2K：黑底+荧光+铬字；手账：奶油纸+胶带+手写。</p>
+        </div>
+        <div class="sec">
+          <h3>背景</h3>
+          <div class="chips" id="customBgRow">
+            <button class="chip active" data-bg="card">彩色背景</button>
+            <button class="chip" data-bg="transparent">透明底</button>
+          </div>
+          <p class="hint">透明底适合直接当聊天表情；彩色背景更像一张贴纸包。</p>
+        </div>
+        <div class="sec">
+          <h3>换主贴纸</h3>
+          <button class="btn btn-ghost" id="shuffleHero" style="width:100%">换一个主 emoji</button>
+          <p class="hint">主贴纸会换一个符合当前情绪的大 emoji，文字和贴纸包一起更新。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="dot"></span>照片和文字只在浏览器本地处理，不会上传，也不需要注册。<br>
+    emoji 素材来自 Twemoji（CC-BY 4.0），首次加载需要联网。<br>
+    动漫模型：AnimeGANv2 FacePortraitV2（2D 动漫）、AnimeGANv3 Hayao（吉卜力），均在浏览器本地推理；AnimeGANv3 模型仅限非商业使用。<br>
+    手机上建议用系统浏览器（Safari / Chrome）打开；微信内置浏览器可能限制下载。
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>保存图片</h3>
+      <button class="icon-btn" id="modalClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="result-wrap"><img id="resultImg" alt="生成结果"></div>
+    <p class="hint">手机：长按上面图片 →「保存到相册」。电脑：点下面按钮下载。</p>
+    <a class="btn btn-primary" id="resultDownload" download>⬇️ 下载</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+
+  function showResult(dataUrl, name){
+    $('resultImg').src = dataUrl;
+    var a = $('resultDownload');
+    a.href = dataUrl;
+    a.download = name;
+    $('modal').hidden = false;
+  }
+
+  $('modalClose').onclick = function(){ $('modal').hidden = true; };
+  $('modal').addEventListener('click', function(e){
+    if(e.target === $('modal')) $('modal').hidden = true;
+  });
+
+  function stamp(){ return Date.now().toString(36); }
+
+  /* ============================================================
+     通用绘图小工具
+     ============================================================ */
+  function hexToRgb(hex){
+    var h = String(hex).replace('#','');
+    if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    return {
+      r: parseInt(h.slice(0,2),16),
+      g: parseInt(h.slice(2,4),16),
+      b: parseInt(h.slice(4,6),16)
+    };
+  }
+  function shade(hex, amt){
+    var c = hexToRgb(hex);
+    var target = amt < 0 ? 0 : 255;
+    var p = Math.abs(amt);
+    var r = Math.round(c.r + (target - c.r) * p);
+    var g = Math.round(c.g + (target - c.g) * p);
+    var b = Math.round(c.b + (target - c.b) * p);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function circle(ctx,x,y,r){
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+  }
+  function rr(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function drawStar(ctx,cx,cy,spikes,outer,inner){
+    var rot = -Math.PI/2, step = Math.PI/spikes;
+    ctx.beginPath();
+    for(var i=0;i<spikes;i++){
+      ctx.lineTo(cx+Math.cos(rot)*outer, cy+Math.sin(rot)*outer);
+      rot += step;
+      ctx.lineTo(cx+Math.cos(rot)*inner, cy+Math.sin(rot)*inner);
+      rot += step;
+    }
+    ctx.closePath();
+  }
+  function drawHeartPath(ctx,cx,cy,s){
+    ctx.beginPath();
+    ctx.moveTo(cx, cy+s*0.78);
+    ctx.bezierCurveTo(cx-s*1.25, cy-s*0.18, cx-s*0.72, cy-s*1.02, cx, cy-s*0.34);
+    ctx.bezierCurveTo(cx+s*0.72, cy-s*1.02, cx+s*1.25, cy-s*0.18, cx, cy+s*0.78);
+    ctx.closePath();
+  }
+  function dropPath(ctx,x,y){
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x-17, y+24, x-15, y+43, x, y+47);
+    ctx.bezierCurveTo(x+15, y+43, x+17, y+24, x, y);
+    ctx.closePath();
+  }
+
+  /* ============================================================
+     Emoji 捏脸
+     ============================================================ */
+  var SKINS = ['#FFCC4D','#F7DEB2','#E0AC69','#C68642','#8D5524','#A7E8BD','#8ED1FC','#C9A7EB','#FFB3C1','#B0BEC5'];
+  var EYES  = [['dot','圆眼'],['happy','弯弯'],['wink','眨眼'],['star','星星'],['heart','爱心'],['sleepy','困困'],['angry','生气'],['x','晕倒']];
+  var MOUTHS= [['smile','微笑'],['grin','大笑'],['open','张嘴'],['sad','难过'],['tongue','吐舌'],['kiss','亲亲'],['flat','无语'],['smirk','坏笑']];
+  var BROWS = [['none','无'],['normal','自然'],['angry','生气'],['sad','委屈'],['raised','惊讶']];
+  var EXTRAS= [['blush','腮红'],['tears','眼泪'],['sweat','汗滴'],['glasses','眼镜'],['shades','墨镜'],['halo','光环'],['horns','恶魔角'],['catears','猫耳'],['mustache','胡子']];
+  var BGS   = [['transparent','透明'],['#FFF6E5','奶油'],['#FFFFFF','白色'],['#DDEBFF','浅蓝'],['#FFE1E9','浅粉'],['#20232A','深色']];
+
+  var faceState = {
+    skin: '#FFCC4D',
+    eyes: 'dot',
+    mouth: 'smile',
+    brows: 'none',
+    extras: new Set(),
+    bg: 'transparent'
+  };
+
+  var faceCanvas = $('faceCanvas');
+  var fctx = faceCanvas.getContext('2d');
+
+  function drawEye(ctx,x,y,type,side){
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    var ink = '#33291f';
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = ink;
+    ctx.lineWidth = 14;
+
+    function dot(){
+      circle(ctx,x,y,20); ctx.fill();
+      ctx.save();
+      ctx.globalAlpha = .9;
+      ctx.fillStyle = '#fff';
+      circle(ctx,x-7,y-7,6); ctx.fill();
+      ctx.restore();
+    }
+
+    switch(type){
+      case 'dot': dot(); break;
+      case 'happy':
+        ctx.beginPath();
+        ctx.moveTo(x-24,y+6);
+        ctx.quadraticCurveTo(x,y-28,x+24,y+6);
+        ctx.stroke();
+        break;
+      case 'wink':
+        if(side === 'left') dot();
+        else {
+          ctx.beginPath();
+          ctx.moveTo(x-24,y+6);
+          ctx.quadraticCurveTo(x,y-28,x+24,y+6);
+          ctx.stroke();
+        }
+        break;
+      case 'star':
+        drawStar(ctx,x,y,5,27,11);
+        ctx.fill();
+        break;
+      case 'heart':
+        drawHeartPath(ctx,x,y,24);
+        ctx.fillStyle = '#e8446a';
+        ctx.fill();
+        break;
+      case 'sleepy':
+        ctx.beginPath();
+        ctx.moveTo(x-24,y-2);
+        ctx.quadraticCurveTo(x,y+12,x+24,y-2);
+        ctx.stroke();
+        break;
+      case 'angry':
+        ctx.beginPath(); ctx.moveTo(x-22,y-16); ctx.lineTo(x+22,y+10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x-22,y+10); ctx.lineTo(x+22,y-16); ctx.stroke();
+        break;
+      case 'x':
+        ctx.lineWidth = 13;
+        ctx.beginPath(); ctx.moveTo(x-20,y-20); ctx.lineTo(x+20,y+20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x+20,y-20); ctx.lineTo(x-20,y+20); ctx.stroke();
+        break;
+    }
+    ctx.restore();
+  }
+
+  function drawBrows(ctx,type){
+    if(type === 'none') return;
+    ctx.save();
+    ctx.strokeStyle = '#3a2a20';
+    ctx.lineWidth = 12;
+    ctx.lineCap = 'round';
+    var L = 186, R = 326, y = 200;
+
+    function curve(x1,y1,cx,cy,x2,y2){
+      ctx.beginPath();
+      ctx.moveTo(x1,y1);
+      ctx.quadraticCurveTo(cx,cy,x2,y2);
+      ctx.stroke();
+    }
+
+    if(type === 'normal'){
+      curve(L-34,204,L,192,L+34,200);
+      curve(R-34,200,R,192,R+34,204);
+    } else if(type === 'angry'){
+      curve(L-34,190,L,196,L+34,212);
+      curve(R-34,212,R,196,R+34,190);
+    } else if(type === 'sad'){
+      curve(L-34,212,L,196,L+34,190);
+      curve(R-34,190,R,196,R+34,212);
+    } else if(type === 'raised'){
+      curve(L-34,190,L,172,L+34,190);
+      curve(R-34,190,R,172,R+34,190);
+    }
+    ctx.restore();
+  }
+
+  function drawMouth(ctx,type){
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    var cx = 256, cy = 362;
+    ctx.strokeStyle = '#3a2a20';
+    ctx.fillStyle = '#3a2a20';
+    ctx.lineWidth = 14;
+
+    switch(type){
+      case 'smile':
+        ctx.beginPath();
+        ctx.moveTo(cx-52,cy-6);
+        ctx.quadraticCurveTo(cx,cy+46,cx+52,cy-6);
+        ctx.stroke();
+        break;
+      case 'grin': {
+        ctx.beginPath();
+        ctx.moveTo(cx-56,cy-18);
+        ctx.quadraticCurveTo(cx,cy+62,cx+56,cy-18);
+        ctx.quadraticCurveTo(cx,cy+6,cx-56,cy-18);
+        ctx.closePath();
+        ctx.fillStyle = '#4a2620';
+        ctx.fill();
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(cx-72,cy-26,144,26);
+        ctx.restore();
+        break;
+      }
+      case 'open':
+        ctx.beginPath();
+        ctx.ellipse(cx,cy+8,50,42,0,0,Math.PI*2);
+        ctx.fillStyle = '#4a2620';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(cx,cy+27,27,15,0,0,Math.PI*2);
+        ctx.fillStyle = '#ef7d8e';
+        ctx.fill();
+        break;
+      case 'sad':
+        ctx.beginPath();
+        ctx.moveTo(cx-50,cy+26);
+        ctx.quadraticCurveTo(cx,cy-24,cx+50,cy+26);
+        ctx.stroke();
+        break;
+      case 'tongue':
+        ctx.beginPath();
+        ctx.moveTo(cx-50,cy-6);
+        ctx.quadraticCurveTo(cx,cy+42,cx+50,cy-6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(cx+16,cy+26,22,24,0.15,0,Math.PI*2);
+        ctx.fillStyle = '#ef7d8e';
+        ctx.fill();
+        ctx.strokeStyle = '#d95c6a';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        break;
+      case 'kiss':
+        ctx.beginPath();
+        ctx.ellipse(cx,cy,20,15,0,0,Math.PI*2);
+        ctx.fillStyle = '#d95c6a';
+        ctx.fill();
+        break;
+      case 'flat':
+        ctx.beginPath();
+        ctx.moveTo(cx-44,cy+4);
+        ctx.lineTo(cx+44,cy+4);
+        ctx.stroke();
+        break;
+      case 'smirk':
+        ctx.beginPath();
+        ctx.moveTo(cx-46,cy+10);
+        ctx.quadraticCurveTo(cx+6,cy+2,cx+52,cy-18);
+        ctx.stroke();
+        break;
+    }
+    ctx.restore();
+  }
+
+  function drawFace(ctx, S, st){
+    var k = S/512;
+    ctx.save();
+    ctx.scale(k,k);
+    ctx.clearRect(0,0,512,512);
+
+    if(st.bg !== 'transparent'){
+      ctx.fillStyle = st.bg;
+      ctx.fillRect(0,0,512,512);
+    }
+
+    /* 光环（在头后） */
+    if(st.extras.has('halo')){
+      ctx.save();
+      ctx.strokeStyle = '#FFD166';
+      ctx.lineWidth = 12;
+      ctx.shadowColor = '#FFD166';
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.ellipse(256,84,62,15,0,0,Math.PI*2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 恶魔角（在头后） */
+    if(st.extras.has('horns')){
+      ctx.save();
+      ctx.fillStyle = '#e05252';
+      ctx.strokeStyle = '#b23c3c';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(146,164);
+      ctx.bezierCurveTo(132,112,150,74,182,58);
+      ctx.bezierCurveTo(190,96,188,132,178,164);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(366,164);
+      ctx.bezierCurveTo(380,112,362,74,330,58);
+      ctx.bezierCurveTo(322,96,324,132,334,164);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 猫耳（在头后） */
+    if(st.extras.has('catears')){
+      ctx.save();
+      ctx.fillStyle = st.skin;
+      ctx.strokeStyle = shade(st.skin,-0.22);
+      ctx.lineWidth = 7;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(138,166); ctx.lineTo(170,62); ctx.lineTo(232,132); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(374,166); ctx.lineTo(342,62); ctx.lineTo(280,132); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff9aa2';
+      ctx.beginPath();
+      ctx.moveTo(160,148); ctx.lineTo(176,94); ctx.lineTo(210,132); ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(352,148); ctx.lineTo(336,94); ctx.lineTo(302,132); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* 耳朵 */
+    ctx.save();
+    ctx.fillStyle = st.skin;
+    ctx.strokeStyle = shade(st.skin,-0.22);
+    ctx.lineWidth = 7;
+    circle(ctx,74,300,36); ctx.fill(); ctx.stroke();
+    circle(ctx,438,300,36); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    /* 脸 */
+    var g = ctx.createRadialGradient(205,215,30,256,300,300);
+    g.addColorStop(0, shade(st.skin,0.2));
+    g.addColorStop(1, st.skin);
+    ctx.beginPath();
+    ctx.arc(256,292,188,0,Math.PI*2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = shade(st.skin,-0.22);
+    ctx.stroke();
+
+    /* 高光 */
+    ctx.save();
+    ctx.globalAlpha = .16;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(188,188,72,42,-0.5,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    /* 腮红 */
+    if(st.extras.has('blush')){
+      ctx.save();
+      ctx.globalAlpha = .55;
+      ctx.fillStyle = '#ff8fa3';
+      ctx.beginPath(); ctx.ellipse(132,330,40,22,0,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(380,330,40,22,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    /* 鼻子 */
+    ctx.save();
+    ctx.strokeStyle = shade(st.skin,-0.32);
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(249,317);
+    ctx.quadraticCurveTo(256,327,263,317);
+    ctx.stroke();
+    ctx.restore();
+
+    drawBrows(ctx, st.brows);
+    drawEye(ctx,186,258,st.eyes,'left');
+    drawEye(ctx,326,258,st.eyes,'right');
+
+    /* 眼泪 */
+    if(st.extras.has('tears')){
+      ctx.save();
+      ctx.fillStyle = '#59b7f0';
+      dropPath(ctx,170,286); ctx.fill();
+      dropPath(ctx,310,286); ctx.fill();
+      ctx.globalAlpha = .55;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.ellipse(166,306,4,7,0,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(306,306,4,7,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    /* 眼镜 / 墨镜 */
+    if(st.extras.has('glasses')){
+      ctx.save();
+      ctx.strokeStyle = '#3a3a3a';
+      ctx.lineWidth = 9;
+      circle(ctx,186,258,46); ctx.stroke();
+      circle(ctx,326,258,46); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(232,258); ctx.lineTo(280,258); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(140,252); ctx.lineTo(100,244); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(372,252); ctx.lineTo(412,244); ctx.stroke();
+      ctx.restore();
+    }
+    if(st.extras.has('shades')){
+      ctx.save();
+      ctx.fillStyle = '#232323';
+      rr(ctx,140,226,92,62,22); ctx.fill();
+      rr(ctx,280,226,92,62,22); ctx.fill();
+      ctx.fillRect(230,246,52,10);
+      ctx.fillRect(96,240,44,10);
+      ctx.fillRect(372,240,44,10);
+      ctx.globalAlpha = .22;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(158,236); ctx.lineTo(188,236); ctx.lineTo(166,278); ctx.lineTo(148,272);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(298,236); ctx.lineTo(328,236); ctx.lineTo(306,278); ctx.lineTo(288,272);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    /* 汗滴 */
+    if(st.extras.has('sweat')){
+      ctx.save();
+      ctx.translate(420,178);
+      ctx.rotate(0.25);
+      ctx.fillStyle = '#59b7f0';
+      dropPath(ctx,0,0);
+      ctx.fill();
+      ctx.globalAlpha = .55;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.ellipse(-4,14,3.5,6,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    /* 胡子 */
+    if(st.extras.has('mustache')){
+      ctx.save();
+      ctx.fillStyle = '#4a2c1a';
+      ctx.beginPath();
+      ctx.moveTo(256,334);
+      ctx.bezierCurveTo(230,320,196,326,190,346);
+      ctx.bezierCurveTo(206,356,236,348,256,338);
+      ctx.bezierCurveTo(276,348,306,356,322,346);
+      ctx.bezierCurveTo(316,326,282,320,256,334);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawMouth(ctx, st.mouth);
+    ctx.restore();
+  }
+
+  function renderFace(){ drawFace(fctx, 512, faceState); }
+
+  function chipRow(container, items, getVal, setVal){
+    container.innerHTML = '';
+    items.forEach(function(item){
+      var key = item[0], label = item[1];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (getVal() === key ? ' active' : '');
+      b.dataset.key = key;
+      b.textContent = label;
+      b.onclick = function(){
+        setVal(key);
+        Array.prototype.forEach.call(container.children, function(c){
+          c.classList.toggle('active', c.dataset.key === key);
+        });
+      };
+      container.appendChild(b);
+    });
+  }
+
+  function buildFaceControls(){
+    var skinRow = $('skinRow');
+    skinRow.innerHTML = '';
+    SKINS.forEach(function(color){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (faceState.skin === color ? ' active' : '');
+      b.style.background = color;
+      b.title = color;
+      b.setAttribute('aria-label','肤色 ' + color);
+      b.onclick = function(){
+        faceState.skin = color;
+        buildFaceControls();
+        renderFace();
+      };
+      skinRow.appendChild(b);
+    });
+
+    chipRow($('eyeRow'), EYES, function(){ return faceState.eyes; }, function(v){
+      faceState.eyes = v; renderFace();
+    });
+    chipRow($('mouthRow'), MOUTHS, function(){ return faceState.mouth; }, function(v){
+      faceState.mouth = v; renderFace();
+    });
+    chipRow($('browRow'), BROWS, function(){ return faceState.brows; }, function(v){
+      faceState.brows = v; renderFace();
+    });
+    chipRow($('bgRow'), BGS, function(){ return faceState.bg; }, function(v){
+      faceState.bg = v; renderFace();
+    });
+
+    var ex = $('extraRow');
+    ex.innerHTML = '';
+    EXTRAS.forEach(function(item){
+      var key = item[0], label = item[1];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (faceState.extras.has(key) ? ' active' : '');
+      b.textContent = label;
+      b.onclick = function(){
+        if(faceState.extras.has(key)) faceState.extras.delete(key);
+        else faceState.extras.add(key);
+        b.classList.toggle('active');
+        renderFace();
+      };
+      ex.appendChild(b);
+    });
+  }
+
+  function randomFace(){
+    function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+    faceState.skin = pick(SKINS);
+    faceState.eyes = pick(EYES)[0];
+    faceState.mouth = pick(MOUTHS)[0];
+    faceState.brows = pick(BROWS)[0];
+    faceState.extras = new Set();
+    EXTRAS.forEach(function(item){
+      if(Math.random() < 0.16) faceState.extras.add(item[0]);
+    });
+    if(faceState.extras.has('glasses') && faceState.extras.has('shades')){
+      faceState.extras.delete('glasses');
+    }
+    buildFaceControls();
+    renderFace();
+  }
+
+  $('faceRandom').onclick = randomFace;
+  $('faceReset').onclick = function(){
+    faceState.skin = '#FFCC4D';
+    faceState.eyes = 'dot';
+    faceState.mouth = 'smile';
+    faceState.brows = 'none';
+    faceState.extras = new Set();
+    faceState.bg = 'transparent';
+    buildFaceControls();
+    renderFace();
+  };
+  $('faceSave').onclick = function(){
+    var out = document.createElement('canvas');
+    out.width = out.height = 1024;
+    var c = out.getContext('2d');
+    drawFace(c, 1024, faceState);
+    showResult(out.toDataURL('image/png'), 'emoji-' + stamp() + '.png');
+  };
+
+  /* ============================================================
+     表情包制作
+     ============================================================ */
+  var sCanvas = $('stickerCanvas');
+  var sctx = sCanvas.getContext('2d');
+  var workCanvas = document.createElement('canvas');
+  workCanvas.width = workCanvas.height = 512;
+  var workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+  var styledCanvas = document.createElement('canvas');
+  styledCanvas.width = styledCanvas.height = 512;
+  var styledCtx = styledCanvas.getContext('2d');
+  var styledDirty = true;
+  var undoStack = [];
+  var animeCanvas = null;
+  var animeRawCanvas = null;
+  var animeRawCache = {};
+  var animeModel = 'hayao';
+  var animeLoading = false;
+  var animeStrength = 0.7;
+  var ortSessions = {};
+
+  var sticker = {
+    img: null,
+    committed: false,
+    zoom: 1,
+    ox: 0,
+    oy: 0,
+    textTop: '',
+    textBottom: '',
+    fontSize: 46,
+    textColor: '#ffffff',
+    strokeColor: '#000000',
+    strokeWidth: 9,
+    font: 'sans',
+    overlay: null,
+    tolerance: 45,
+    cutMode: false,
+    style: 'meme',
+    cut: false
+  };
+
+  var FONTS = {
+    sans: '"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif',
+    serif: '"Songti SC","SimSun","Noto Serif CJK SC",serif',
+    kai: '"Kaiti SC","KaiTi","STKaiti","KaiTi_GB2312",cursive',
+    round: '"YouYuan","Yuanti SC","Microsoft YaHei",sans-serif',
+    mono: '"Bahnschrift","Consolas","Courier New",monospace',
+    heavy: '"Arial Black","Impact","Microsoft YaHei",sans-serif'
+  };
+
+  function drawCover(ctx, img, zoom, ox, oy){
+    var base = Math.max(512/img.width, 512/img.height);
+    var w = img.width * base * zoom;
+    var h = img.height * base * zoom;
+    ctx.drawImage(img, (512-w)/2 + ox, (512-h)/2 + oy, w, h);
+  }
+
+  function clampOffsets(){
+    if(!sticker.img) return;
+    var base = Math.max(512/sticker.img.width, 512/sticker.img.height);
+    var w = sticker.img.width * base * sticker.zoom;
+    var h = sticker.img.height * base * sticker.zoom;
+    var mx = Math.max(0,(w-512)/2);
+    var my = Math.max(0,(h-512)/2);
+    sticker.ox = Math.max(-mx, Math.min(mx, sticker.ox));
+    sticker.oy = Math.max(-my, Math.min(my, sticker.oy));
+  }
+
+  function drawCaption(ctx, raw, pos){
+    var text = String(raw || '').trim();
+    if(!text) return;
+    var font = FONTS[sticker.font] || FONTS.sans;
+    var size = sticker.fontSize;
+    var maxW = 512 - 40 - sticker.strokeWidth * 2;
+
+    ctx.save();
+    ctx.font = '900 ' + size + 'px ' + font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+
+    var chars = Array.from(text);
+    var lines = [];
+    var line = '';
+    for(var i=0;i<chars.length;i++){
+      var ch = chars[i];
+      if(ch === '\n'){
+        lines.push(line); line = '';
+        continue;
+      }
+      var test = line + ch;
+      if(line && ctx.measureText(test).width > maxW){
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    if(line || lines.length === 0) lines.push(line);
+
+    var lh = size * 1.18;
+    ctx.strokeStyle = sticker.strokeColor;
+    ctx.fillStyle = sticker.textColor;
+    ctx.lineWidth = sticker.strokeWidth * 2;
+
+    lines.forEach(function(ln, idx){
+      var y = pos === 'top'
+        ? 20 + size*0.6 + idx*lh
+        : 512 - 20 - (lines.length-1-idx)*lh - size*0.6;
+      if(sticker.strokeWidth > 0) ctx.strokeText(ln,256,y);
+      ctx.fillText(ln,256,y);
+    });
+    ctx.restore();
+  }
+
+  function drawOverlay(ctx){
+    var o = sticker.overlay;
+    if(!o) return;
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.rotate(o.rot * Math.PI / 180);
+    ctx.font = o.size + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(o.char, 0, 0);
+    ctx.restore();
+  }
+
+  function markStyled(){ styledDirty = true; }
+
+  function canvasHasAlpha(){
+    var d = workCtx.getImageData(0,0,512,512).data;
+    for(var y=0; y<512; y+=16){
+      for(var x=0; x<512; x+=16){
+        if(d[(y*512+x)*4+3] < 250) return true;
+      }
+    }
+    return false;
+  }
+
+  function imageCover(ctx, img, x, y, w, h){
+    var s = Math.max(w/img.width, h/img.height);
+    var dw = img.width * s, dh = img.height * s;
+    ctx.drawImage(img, x + (w-dw)/2, y + (h-dh)/2, dw, dh);
+  }
+
+  function applyComic(canvas){
+    var ctx = canvas.getContext('2d');
+    var img = ctx.getImageData(0,0,512,512);
+    var d = img.data, W = 512, H = 512;
+    var lum = new Float32Array(W*H);
+    var step = 51;
+    var i, p;
+    for(i=0, p=0; i<d.length; i+=4, p++){
+      var r = d[i], g = d[i+1], b = d[i+2];
+      lum[p] = 0.299*r + 0.587*g + 0.114*b;
+      d[i]   = Math.round(r/step)*step;
+      d[i+1] = Math.round(g/step)*step;
+      d[i+2] = Math.round(b/step)*step;
+    }
+    for(var y=1; y<H-1; y++){
+      for(var x=1; x<W-1; x++){
+        var p1=(y-1)*W+(x-1), p2=(y-1)*W+x, p3=(y-1)*W+(x+1);
+        var p4=y*W+(x-1), p6=y*W+(x+1);
+        var p7=(y+1)*W+(x-1), p8=(y+1)*W+x, p9=(y+1)*W+(x+1);
+        var gx = (lum[p3]+2*lum[p6]+lum[p9]) - (lum[p1]+2*lum[p4]+lum[p7]);
+        var gy = (lum[p7]+2*lum[p8]+lum[p9]) - (lum[p1]+2*lum[p2]+lum[p3]);
+        if(Math.abs(gx)+Math.abs(gy) > 430){
+          var q = (y*W+x)*4;
+          d[q]=43; d[q+1]=38; d[q+2]=34; d[q+3]=255;
+        }
+      }
+    }
+    ctx.putImageData(img,0,0);
+    ctx.save();
+    ctx.strokeStyle = '#2b2622';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5,5,502,502);
+    ctx.restore();
+  }
+
+  function applyPixel(canvas){
+    var small = document.createElement('canvas');
+    small.width = small.height = 48;
+    var sc = small.getContext('2d');
+    sc.imageSmoothingEnabled = true;
+    sc.drawImage(canvas,0,0,48,48);
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0,0,512,512);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(small,0,0,512,512);
+    ctx.imageSmoothingEnabled = true;
+    ctx.save();
+    ctx.strokeStyle = '#2b2622';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4,4,504,504);
+    ctx.restore();
+  }
+
+  function drawStickerFrame(ctx, photo){
+    ctx.save();
+    ctx.shadowColor = 'rgba(45,32,20,.24)';
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = '#fff';
+    rr(ctx, 34, 34, 444, 444, 50);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    rr(ctx, 56, 56, 400, 400, 32);
+    ctx.clip();
+    ctx.drawImage(photo, 56, 56, 400, 400);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,0,0,.06)';
+    ctx.lineWidth = 2;
+    rr(ctx, 56, 56, 400, 400, 32);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCutoutSticker(ctx, photo){
+    var sil = document.createElement('canvas');
+    sil.width = sil.height = 512;
+    var sx = sil.getContext('2d');
+    sx.drawImage(photo,0,0);
+    sx.globalCompositeOperation = 'source-in';
+    sx.fillStyle = '#fff';
+    sx.fillRect(0,0,512,512);
+
+    var size = 420, o = (512-size)/2, r = 10;
+    ctx.save();
+    ctx.shadowColor = 'rgba(45,32,20,.28)';
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 12;
+    ctx.drawImage(sil, o, o, size, size);
+    ctx.restore();
+    for(var a=Math.PI/8; a<Math.PI*2; a+=Math.PI/8){
+      ctx.drawImage(sil, o + Math.cos(a)*r, o + Math.sin(a)*r, size, size);
+    }
+    ctx.drawImage(photo, o, o, size, size);
+  }
+
+  function drawPolaroid(ctx, photo){
+    var pc = document.createElement('canvas');
+    pc.width = pc.height = 512;
+    var p = pc.getContext('2d');
+
+    p.save();
+    p.shadowColor = 'rgba(45,32,20,.3)';
+    p.shadowBlur = 26;
+    p.shadowOffsetY = 16;
+    p.fillStyle = '#fff';
+    rr(p, 40, 24, 432, 464, 10);
+    p.fill();
+    p.restore();
+
+    p.save();
+    rr(p, 62, 46, 388, 336, 4);
+    p.clip();
+    imageCover(p, photo, 62, 46, 388, 336);
+    p.restore();
+
+    p.save();
+    p.strokeStyle = 'rgba(0,0,0,.08)';
+    p.lineWidth = 2;
+    p.strokeRect(62,46,388,336);
+    p.restore();
+
+    p.save();
+    p.translate(256,30);
+    p.rotate(-0.05);
+    p.fillStyle = 'rgba(255,255,255,.55)';
+    p.fillRect(-54,-14,108,28);
+    p.strokeStyle = 'rgba(255,255,255,.75)';
+    p.strokeRect(-54,-14,108,28);
+    p.restore();
+
+    p.save();
+    p.fillStyle = '#8a817a';
+    p.font = '600 14px ' + FONTS.sans;
+    p.textAlign = 'right';
+    p.fillText('2026 · 表情工坊', 440, 466);
+    p.restore();
+
+    ctx.save();
+    ctx.translate(256,256);
+    ctx.rotate(-0.025);
+    ctx.translate(-256,-256);
+    ctx.drawImage(pc,0,0);
+    ctx.restore();
+  }
+
+  function drawBighead(ctx, photo){
+    var g = ctx.createLinearGradient(0,0,512,512);
+    g.addColorStop(0,'#FFE066');
+    g.addColorStop(0.55,'#FF9A6B');
+    g.addColorStop(1,'#FF6B6B');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,512,512);
+
+    var conf = [
+      [52,86,12,'rgba(255,255,255,.8)'], [118,54,7,'rgba(43,38,34,.55)'],
+      [442,72,16,'rgba(255,255,255,.7)'], [398,130,8,'rgba(43,38,34,.45)'],
+      [70,330,9,'rgba(255,255,255,.75)'], [450,330,11,'rgba(255,255,255,.8)'],
+      [110,430,14,'rgba(43,38,34,.3)'], [420,430,7,'rgba(255,255,255,.8)'],
+      [170,70,6,'rgba(255,255,255,.9)'], [350,50,9,'rgba(43,38,34,.35)']
+    ];
+    conf.forEach(function(c){
+      ctx.fillStyle = c[3];
+      circle(ctx, c[0], c[1], c[2]);
+      ctx.fill();
+    });
+
+    sparkle(ctx, 120, 180, 20, 'rgba(255,255,255,.9)');
+    sparkle(ctx, 404, 210, 15, 'rgba(43,38,34,.5)');
+    sparkle(ctx, 82, 400, 14, 'rgba(43,38,34,.4)');
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(60,30,10,.3)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = '#fff';
+    circle(ctx, 256, 230, 196);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    circle(ctx, 256, 230, 174);
+    ctx.clip();
+    imageCover(ctx, photo, 82, 56, 348, 348);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 7;
+    ctx.setLineDash([12,10]);
+    circle(ctx, 256, 230, 196);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function sparkle(ctx, x, y, r, color){
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y-r);
+    ctx.quadraticCurveTo(x+r*0.16, y-r*0.16, x+r, y);
+    ctx.quadraticCurveTo(x+r*0.16, y+r*0.16, x, y+r);
+    ctx.quadraticCurveTo(x-r*0.16, y+r*0.16, x-r, y);
+    ctx.quadraticCurveTo(x-r*0.16, y-r*0.16, x, y-r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPhotocard(ctx, photo){
+    ctx.save();
+    ctx.translate(256,256);
+    ctx.rotate(-0.02);
+    ctx.translate(-256,-256);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,20,.28)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = '#fff';
+    rr(ctx, 106, 41, 300, 430, 18);
+    ctx.fill();
+    ctx.restore();
+
+    var hb = ctx.createLinearGradient(106, 41, 406, 471);
+    hb.addColorStop(0, '#FF9AC1');
+    hb.addColorStop(0.33, '#C9A7EB');
+    hb.addColorStop(0.66, '#7FE7FF');
+    hb.addColorStop(1, '#FFE066');
+    ctx.save();
+    ctx.strokeStyle = hb;
+    ctx.lineWidth = 6;
+    rr(ctx, 109, 44, 294, 424, 16);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    rr(ctx, 124, 59, 264, 330, 10);
+    ctx.clip();
+    imageCover(ctx, photo, 124, 59, 264, 330);
+    ctx.restore();
+
+    ctx.save();
+    rr(ctx, 124, 59, 264, 330, 10);
+    ctx.clip();
+    var sh = ctx.createLinearGradient(124, 59, 388, 389);
+    sh.addColorStop(0, 'rgba(255,255,255,.22)');
+    sh.addColorStop(0.5, 'rgba(255,255,255,0)');
+    sh.addColorStop(1, 'rgba(255,255,255,.14)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(124, 59, 264, 330);
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = '#2b2622';
+    ctx.font = '900 18px ' + FONTS.heavy;
+    ctx.textAlign = 'left';
+    ctx.fillText('PHOTOCARD', 124, 420);
+    ctx.fillStyle = 'rgba(43,38,34,.55)';
+    ctx.font = '700 12px ' + FONTS.mono;
+    ctx.fillText('2026.12 · NO.001', 124, 442);
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = '#FF7AA2';
+    drawHeartPath(ctx, 360, 424, 13);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = '#FFD166';
+    sparkle(ctx, 380, 384, 10, '#FFD166');
+    ctx.restore();
+
+    ctx.restore();
+
+    sparkle(ctx, 84, 100, 12, 'rgba(255,255,255,.9)');
+    sparkle(ctx, 436, 420, 9, 'rgba(255,255,255,.8)');
+  }
+
+  function drawPhotoCollage(ctx, photo){
+    var g = ctx.createLinearGradient(0,0,512,512);
+    g.addColorStop(0, '#FFE9C7');
+    g.addColorStop(0.5, '#FFD6E7');
+    g.addColorStop(1, '#DDF3FF');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,512,512);
+
+    ctx.save();
+    ctx.globalAlpha = 0.4;
+    ctx.fillStyle = '#fff';
+    for(var yy=20; yy<512; yy+=26){
+      for(var xx=20; xx<512; xx+=26){
+        circle(ctx, xx, yy, 1.6);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    function card(x, y, w, h, rot){
+      ctx.save();
+      ctx.translate(x + w/2, y + h/2);
+      ctx.rotate(rot);
+      ctx.shadowColor = 'rgba(40,30,20,.26)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#fff';
+      rr(ctx, -w/2, -h/2, w, h, 12);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.save();
+      rr(ctx, -w/2 + 10, -h/2 + 10, w - 20, h - 20, 8);
+      ctx.clip();
+      imageCover(ctx, photo, -w/2 + 10, -h/2 + 10, w - 20, h - 20);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(0,0,0,.06)';
+      ctx.lineWidth = 2;
+      rr(ctx, -w/2 + 10, -h/2 + 10, w - 20, h - 20, 8);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    card(96, 120, 220, 270, -0.10);
+    card(300, 150, 190, 240, 0.12);
+    card(215, 282, 170, 205, -0.04);
+
+    drawTapeRect(ctx, 80, 100, 100, 26, -0.25, 'rgba(255,255,255,.78)');
+    drawTapeRect(ctx, 340, 138, 90, 24, 0.2, 'rgba(255,214,102,.85)');
+
+    ctx.save();
+    ctx.fillStyle = '#2b2622';
+    ctx.font = '900 24px ' + FONTS.heavy;
+    ctx.textAlign = 'left';
+    ctx.fillText('PHOTO / 2026', 28, 58);
+    ctx.fillStyle = 'rgba(43,38,34,.55)';
+    ctx.font = '800 10px ' + FONTS.mono;
+    ctx.fillText('STICKER SHEET · NO.01', 28, 76);
+    ctx.restore();
+
+    sparkle(ctx, 430, 90, 12, '#fff');
+    sparkle(ctx, 70, 430, 10, '#fff');
+  }
+
+  var ANIME_MODELS = {
+    face: {
+      label: '2D 动漫',
+      url: 'https://josephrocca.github.io/anime-gan-v2-web/anime-gan-v2.onnx',
+      layout: 'nchw',
+      size: 512
+    },
+    hayao: {
+      label: '吉卜力',
+      url: 'https://sangamyo.github.io/ghibli-image-converter/models/AnimeGANv3_Hayao_36.onnx',
+      layout: 'nhwc',
+      size: 512
+    }
+  };
+
+  function preprocessAnime(model){
+    var size = model.size;
+    var src = document.createElement('canvas');
+    src.width = src.height = size;
+    var sctx2 = src.getContext('2d');
+    drawCover(sctx2, sticker.img, sticker.zoom, sticker.ox, sticker.oy);
+    var d = sctx2.getImageData(0,0,size,size).data;
+    var n = size*size;
+    var out = new Float32Array(n*3);
+    if(model.layout === 'nhwc'){
+      for(var i=0, p=0; i<d.length; i+=4, p+=3){
+        out[p]   = d[i]  /127.5 - 1;
+        out[p+1] = d[i+1]/127.5 - 1;
+        out[p+2] = d[i+2]/127.5 - 1;
+      }
+    } else {
+      for(var j=0, q=0; j<d.length; j+=4, q++){
+        out[q]     = d[j]  /127.5 - 1;
+        out[q+n]   = d[j+1]/127.5 - 1;
+        out[q+2*n] = d[j+2]/127.5 - 1;
+      }
+    }
+    return out;
+  }
+
+  function postprocessAnime(tensor, model){
+    var size = model.size;
+    var dims = tensor.dims || [];
+    var data = tensor.data;
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    var ctx = c.getContext('2d');
+    var img = ctx.createImageData(size,size);
+    var n = size*size;
+    var nhwc = dims.length === 4 && dims[3] === 3;
+    function clamp(v){
+      return Math.max(0, Math.min(255, Math.round((v*0.5 + 0.5)*255)));
+    }
+    for(var i=0; i<n; i++){
+      var r, g, b;
+      if(nhwc){
+        r = data[i*3]; g = data[i*3+1]; b = data[i*3+2];
+      } else {
+        r = data[i]; g = data[i+n]; b = data[i+2*n];
+      }
+      img.data[i*4]   = clamp(r);
+      img.data[i*4+1] = clamp(g);
+      img.data[i*4+2] = clamp(b);
+      img.data[i*4+3] = 255;
+    }
+    ctx.putImageData(img,0,0);
+    return c;
+  }
+
+  function withTimeout(p, ms, label){
+    return Promise.race([
+      p,
+      new Promise(function(_, reject){
+        setTimeout(function(){ reject(new Error(label + '超时')); }, ms);
+      })
+    ]);
+  }
+
+  function loadOrt(){
+    return new Promise(function(resolve, reject){
+      if(window.ort && ort.InferenceSession) return resolve();
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.11.0/dist/ort.js';
+      s.onload = function(){ resolve(); };
+      s.onerror = function(){ reject(new Error('ONNX 运行库加载失败')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureAnimeModel(key){
+    if(ortSessions[key]) return ortSessions[key];
+    setHint('正在加载 AI 运行库…');
+    await loadOrt();
+    if(!window.ort || !ort.InferenceSession) throw new Error('ONNX 运行库加载失败');
+    if(ort.env && ort.env.wasm){
+      ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.11.0/dist/';
+      ort.env.wasm.numThreads = 1;
+    }
+    var model = ANIME_MODELS[key];
+    setHint('正在下载「' + model.label + '」模型…');
+    var res = await withTimeout(fetch(model.url), 90000, '模型下载');
+    if(!res.ok) throw new Error('模型下载失败 HTTP ' + res.status);
+    var buf = await res.arrayBuffer();
+    setHint('模型下载完成，正在初始化「' + model.label + '」…');
+    ortSessions[key] = await withTimeout(
+      ort.InferenceSession.create(new Uint8Array(buf), { executionProviders: ['wasm'] }),
+      90000,
+      '模型初始化'
+    );
+    return ortSessions[key];
+  }
+
+  function applyAnimeVariant(canvas){
+    if(animeVariant === 'natural') return;
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if(animeVariant === 'pixel'){
+      var small = document.createElement('canvas');
+      small.width = small.height = 96;
+      var sc = small.getContext('2d');
+      sc.imageSmoothingEnabled = true;
+      sc.drawImage(canvas, 0, 0, 96, 96);
+      ctx.clearRect(0,0,512,512);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(small, 0, 0, 512, 512);
+      ctx.imageSmoothingEnabled = true;
+      return;
+    }
+
+    var img = ctx.getImageData(0,0,512,512);
+    var d = img.data;
+    for(var i=0; i<d.length; i+=4){
+      var r = d[i], g = d[i+1], b = d[i+2];
+      if(animeVariant === 'warm'){
+        r = Math.min(255, r*1.08 + 10);
+        g = Math.min(255, g*1.02 + 4);
+        b = Math.min(255, b*0.92);
+      } else if(animeVariant === 'cool'){
+        r = Math.min(255, r*0.94);
+        g = Math.min(255, g*1.00 + 2);
+        b = Math.min(255, b*1.10 + 8);
+      } else if(animeVariant === 'mono'){
+        var v = 0.299*r + 0.587*g + 0.114*b;
+        v = (v - 128) * 1.35 + 128;
+        r = g = b = Math.max(0, Math.min(255, v));
+      } else if(animeVariant === 'guochao'){
+        var lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+        r = 0x7A + lum * (0xF2 - 0x7A);
+        g = 0x1E + lum * (0xC1 - 0x1E);
+        b = 0x1E + lum * (0x4E - 0x1E);
+      } else if(animeVariant === 'vintage'){
+        var nr = 0.393*r + 0.769*g + 0.189*b;
+        var ng = 0.349*r + 0.686*g + 0.168*b;
+        var nb = 0.272*r + 0.534*g + 0.131*b;
+        r = Math.min(255, nr*0.92 + 18);
+        g = Math.min(255, ng*0.92 + 12);
+        b = Math.min(255, nb*0.92 + 6);
+      }
+      d[i] = r; d[i+1] = g; d[i+2] = b;
+    }
+    ctx.putImageData(img,0,0);
+
+    if(animeVariant === 'mono'){
+      ctx.save();
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = '#000';
+      for(var y=0; y<512; y+=8){
+        for(var x=(y/8)%2 ? 4 : 0; x<512; x+=8){
+          circle(ctx, x, y, 1.6);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    if(animeVariant === 'vintage'){
+      ctx.save();
+      ctx.globalAlpha = 0.05;
+      ctx.fillStyle = '#000';
+      for(var n=0; n<1800; n++){
+        ctx.fillRect(Math.random()*512, Math.random()*512, 1, 1);
+      }
+      ctx.restore();
+    }
+  }
+
+  function rebuildAnimeBlend(){
+    if(!animeRawCanvas){ animeCanvas = null; return; }
+    var c = document.createElement('canvas');
+    c.width = c.height = 512;
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    if(sticker.img){
+      drawCover(ctx, sticker.img, sticker.zoom, sticker.ox, sticker.oy);
+    } else {
+      ctx.drawImage(workCanvas,0,0);
+    }
+    ctx.globalAlpha = animeStrength;
+    ctx.drawImage(animeRawCanvas,0,0);
+    ctx.globalAlpha = 1;
+    animeCanvas = c;
+  }
+
+  function runAnime(){
+    if(animeLoading) return;
+    if(!sticker.committed || !sticker.img){ toast('先选一张照片'); return; }
+    var key = animeModel;
+    var model = ANIME_MODELS[key];
+    var cached = animeRawCache[key];
+    if(cached){
+      animeRawCanvas = cached;
+      rebuildAnimeBlend();
+      markStyled();
+      renderSticker();
+      setHint('已切换到「' + model.label + '」，可直接调强度。');
+      return;
+    }
+    animeLoading = true;
+    markStyled();
+    renderSticker();
+    setTimeout(async function(){
+      try{
+        var session = await ensureAnimeModel(key);
+        var inName = (session.inputNames && session.inputNames[0]) || 'input';
+        var outName = (session.outputNames && session.outputNames[0]) || 'output';
+        var size = model.size;
+        var shape = model.layout === 'nhwc' ? [1, size, size, 3] : [1, 3, size, size];
+        var feeds = {};
+        feeds[inName] = new ort.Tensor('float32', preprocessAnime(model), shape);
+        setHint('正在本地推理「' + model.label + '」…');
+        var t0 = performance.now();
+        var results = await withTimeout(session.run(feeds), 180000, '推理');
+        var tensor = results[outName] || results[Object.keys(results)[0]];
+        var raw = postprocessAnime(tensor, model);
+        animeRawCache[key] = raw;
+        animeRawCanvas = raw;
+        rebuildAnimeBlend();
+        animeLoading = false;
+        markStyled();
+        renderSticker();
+        setHint('「' + model.label + '」完成，用时 ' + ((performance.now()-t0)/1000).toFixed(1) + ' 秒。可切换其他模型或调强度。');
+      }catch(err){
+        animeLoading = false;
+        markStyled();
+        renderSticker();
+        setHint('动漫化失败：' + (err && err.message ? err.message : err));
+        toast('动漫化失败，请检查网络后重试');
+      }
+    }, 40);
+  }
+
+  function cartoonize(src){
+    var w = 512, h = 512;
+    var tmp = document.createElement('canvas');
+    tmp.width = w; tmp.height = h;
+    var tctx = tmp.getContext('2d', { willReadFrequently: true });
+    tctx.drawImage(src, 0, 0);
+    var img = tctx.getImageData(0,0,w,h);
+    var d = img.data;
+
+    var tmpArr = new Uint8ClampedArray(d.length);
+    for(var y=0; y<h; y++){
+      var row = y*w*4;
+      for(var x=0; x<w; x++){
+        var r=0,g=0,b=0,a=0,n=0;
+        for(var k=-1; k<=1; k++){
+          var xx = x+k;
+          if(xx<0 || xx>=w) continue;
+          var i = row + xx*4;
+          r+=d[i]; g+=d[i+1]; b+=d[i+2]; a+=d[i+3]; n++;
+        }
+        var o = row + x*4;
+        tmpArr[o]=r/n; tmpArr[o+1]=g/n; tmpArr[o+2]=b/n; tmpArr[o+3]=a/n;
+      }
+    }
+
+    for(var x2=0; x2<w; x2++){
+      for(var y2=0; y2<h; y2++){
+        var r2=0,g2=0,b2=0,a2=0,n2=0;
+        for(var k2=-1; k2<=1; k2++){
+          var yy = y2+k2;
+          if(yy<0 || yy>=h) continue;
+          var i2 = (yy*w+x2)*4;
+          r2+=tmpArr[i2]; g2+=tmpArr[i2+1]; b2+=tmpArr[i2+2]; a2+=tmpArr[i2+3]; n2++;
+        }
+        var o2 = (y2*w+x2)*4;
+        d[o2]=r2/n2; d[o2+1]=g2/n2; d[o2+2]=b2/n2; d[o2+3]=a2/n2;
+      }
+    }
+
+    var lum = new Float32Array(w*h);
+    for(var p=0; p<w*h; p++){
+      var q = p*4;
+      var rr = d[q], gg = d[q+1], bb = d[q+2];
+      var gray = 0.299*rr + 0.587*gg + 0.114*bb;
+      rr = gray + (rr-gray)*1.15;
+      gg = gray + (gg-gray)*1.15;
+      bb = gray + (bb-gray)*1.15;
+      rr = Math.round(Math.max(0,Math.min(255,rr))/36)*36;
+      gg = Math.round(Math.max(0,Math.min(255,gg))/36)*36;
+      bb = Math.round(Math.max(0,Math.min(255,bb))/36)*36;
+      d[q]=rr; d[q+1]=gg; d[q+2]=bb;
+      lum[p] = 0.299*rr + 0.587*gg + 0.114*bb;
+    }
+
+    for(var y3=1; y3<h-1; y3++){
+      for(var x3=1; x3<w-1; x3++){
+        var p1=(y3-1)*w+(x3-1), p2=(y3-1)*w+x3, p3=(y3-1)*w+(x3+1);
+        var p4=y3*w+(x3-1), p6=y3*w+(x3+1);
+        var p7=(y3+1)*w+(x3-1), p8=(y3+1)*w+x3, p9=(y3+1)*w+(x3+1);
+        var gx = (lum[p3]+2*lum[p6]+lum[p9]) - (lum[p1]+2*lum[p4]+lum[p7]);
+        var gy = (lum[p7]+2*lum[p8]+lum[p9]) - (lum[p1]+2*lum[p2]+lum[p3]);
+        if(Math.abs(gx)+Math.abs(gy) > 280){
+          var q3 = (y3*w+x3)*4;
+          if(d[q3+3] > 40){
+            d[q3]=43; d[q3+1]=38; d[q3+2]=34;
+          }
+        }
+      }
+    }
+
+    tctx.putImageData(img,0,0);
+    return tmp;
+  }
+
+  function drawMemeSticker(ctx, photo){
+    var cart = cartoonize(photo);
+    var cx = 256, cy = 232;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,20,.18)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath();
+    var spikes = 14;
+    for(var i=0; i<spikes*2; i++){
+      var ang = -Math.PI/2 + i*Math.PI/spikes;
+      var rad = (i%2 === 0) ? 238 : 196;
+      var x = cx + Math.cos(ang)*rad;
+      var y = cy + Math.sin(ang)*rad;
+      if(i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    var pcx = 256, pcy = 236, pr = 168;
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,20,.24)';
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = '#fff';
+    circle(ctx, pcx, pcy, pr + 14);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    circle(ctx, pcx, pcy, pr);
+    ctx.clip();
+    ctx.drawImage(cart, pcx - pr, pcy - pr, pr*2, pr*2);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,0,0,.06)';
+    ctx.lineWidth = 2;
+    circle(ctx, pcx, pcy, pr);
+    ctx.stroke();
+    ctx.restore();
+
+    var txt = String(sticker.textBottom || sticker.textTop || '啊？').trim() || '啊？';
+    var fit = fitTextBlock(ctx, txt, 142, 2, 30, 18, FONTS.sans);
+    var bw = 170;
+    var bh = Math.max(78, fit.lines.length*fit.lh + 34);
+    var bx = 322, by = 30;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,20,.18)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 7;
+    ctx.fillStyle = '#fff';
+    rr(ctx, bx, by, bw, bh, 24);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(bx+14, by+bh-6);
+    ctx.lineTo(bx-22, by+bh+26);
+    ctx.lineTo(bx+30, by+bh-4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    drawTextLines(ctx, fit, bx+bw/2, by+bh/2, '#2b2622', FONTS.sans);
+
+    drawEmojiSticker(ctx, '❓', 104, 88, 70, 0.12);
+    drawEmojiSticker(ctx, '💢', 424, 388, 58, -0.12);
+
+    sparkle(ctx, 86, 410, 10, '#fff');
+    sparkle(ctx, 430, 100, 9, '#FFE066');
+  }
+
+  function buildStyled(){
+    styledCtx.clearRect(0,0,512,512);
+    if(!sticker.committed) return;
+
+    var photo = document.createElement('canvas');
+    photo.width = photo.height = 512;
+    var pc = photo.getContext('2d');
+    pc.drawImage(workCanvas,0,0);
+
+    if(sticker.style === 'anime' && animeCanvas){
+      pc.clearRect(0,0,512,512);
+      pc.drawImage(animeCanvas,0,0);
+    }
+
+    if(sticker.style === 'comic') applyComic(photo);
+    else if(sticker.style === 'pixel') applyPixel(photo);
+
+    if(sticker.style === 'sticker'){
+      if(canvasHasAlpha()) drawCutoutSticker(styledCtx, photo);
+      else drawStickerFrame(styledCtx, photo);
+    } else if(sticker.style === 'meme'){
+      drawMemeSticker(styledCtx, photo);
+    } else if(sticker.style === 'anime'){
+      drawStickerFrame(styledCtx, photo);
+    } else if(sticker.style === 'photocard'){
+      drawPhotocard(styledCtx, photo);
+    } else if(sticker.style === 'collage'){
+      drawPhotoCollage(styledCtx, photo);
+    } else if(sticker.style === 'polaroid'){
+      drawPolaroid(styledCtx, photo);
+    } else if(sticker.style === 'bighead'){
+      drawBighead(styledCtx, photo);
+    } else {
+      styledCtx.drawImage(photo,0,0);
+    }
+  }
+
+  function ensureStyled(){
+    if(styledDirty){
+      buildStyled();
+      styledDirty = false;
+    }
+  }
+
+  function renderSticker(){
+    sctx.clearRect(0,0,512,512);
+    if(sticker.committed){
+      ensureStyled();
+      sctx.drawImage(styledCanvas,0,0);
+    } else if(sticker.img){
+      clampOffsets();
+      drawCover(sctx, sticker.img, sticker.zoom, sticker.ox, sticker.oy);
+    }
+    if(sticker.style !== 'meme'){
+      drawCaption(sctx, sticker.textTop, 'top');
+      drawCaption(sctx, sticker.textBottom, 'bottom');
+    }
+    drawOverlay(sctx);
+    if(animeLoading){
+      sctx.save();
+      sctx.fillStyle = 'rgba(12,10,8,.58)';
+      sctx.fillRect(0,0,512,512);
+      sctx.fillStyle = '#fff';
+      sctx.font = '800 22px ' + FONTS.sans;
+      sctx.textAlign = 'center';
+      sctx.textBaseline = 'middle';
+      var mlabel = (ANIME_MODELS[animeModel] && ANIME_MODELS[animeModel].label) || '动漫';
+      sctx.fillText('正在生成「' + mlabel + '」…', 256, 244);
+      sctx.font = '600 13px ' + FONTS.sans;
+      sctx.fillStyle = 'rgba(255,255,255,.82)';
+      sctx.fillText('首次需下载模型，照片不会上传', 256, 276);
+      sctx.restore();
+    }
+    $('sizePill').textContent = (sticker.img ? '512 × 512' : '1024 × 1024') + ' 导出';
+  }
+
+  function drawStickerTo(ctx, S){
+    ctx.save();
+    ctx.scale(S/512, S/512);
+    ctx.clearRect(0,0,512,512);
+    if(sticker.committed){
+      ensureStyled();
+      ctx.drawImage(styledCanvas,0,0);
+    } else if(sticker.img){
+      drawCover(ctx, sticker.img, sticker.zoom, sticker.ox, sticker.oy);
+    }
+    if(sticker.style !== 'meme'){
+      drawCaption(ctx, sticker.textTop, 'top');
+      drawCaption(ctx, sticker.textBottom, 'bottom');
+    }
+    drawOverlay(ctx);
+    ctx.restore();
+  }
+
+  function setHint(msg){ $('stickerHint').textContent = msg; }
+
+  var STYLE_NAMES = {
+    sticker:'白边贴纸', meme:'表情包', anime:'动漫（AI）', photocard:'小卡', collage:'贴纸拼贴',
+    polaroid:'拍立得', bighead:'大头贴', none:'原图'
+  };
+
+  var styleRow = $('styleRow');
+  Array.prototype.forEach.call(styleRow.children, function(btn){
+    btn.onclick = function(){
+      if(!sticker.img){ toast('先选一张照片'); return; }
+      sticker.style = btn.dataset.style;
+      Array.prototype.forEach.call(styleRow.children, function(b){
+        b.classList.toggle('active', b === btn);
+      });
+      $('animeControls').hidden = sticker.style !== 'anime';
+      markStyled();
+      renderSticker();
+      if(sticker.style === 'anime' && !animeCanvas){
+        setHint('开始动漫化：首次加载模型 + 推理，可能需要 10-30 秒…');
+        runAnime();
+      } else if(sticker.style === 'meme'){
+        setHint('表情包：底部文字会进入对话气泡，留空默认「啊？」；也可以换其他风格。');
+      } else {
+        setHint('已套用「' + btn.textContent + '」风格。');
+      }
+    };
+  });
+
+  $('animeStrength').addEventListener('input', function(){
+    animeStrength = parseInt(this.value,10) / 100;
+    $('animeStrengthVal').textContent = this.value + '%';
+    if(animeRawCanvas){
+      rebuildAnimeBlend();
+      markStyled();
+      renderSticker();
+    }
+  });
+
+  var animeModelRow = $('animeModelRow');
+  Array.prototype.forEach.call(animeModelRow.children, function(btn){
+    btn.onclick = function(){
+      if(!sticker.img){ toast('先选一张照片'); return; }
+      if(animeLoading){ toast('等当前转换完成再切模型'); return; }
+      animeModel = btn.dataset.amodel;
+      Array.prototype.forEach.call(animeModelRow.children, function(b){
+        b.classList.toggle('active', b === btn);
+      });
+      runAnime();
+    };
+  });
+
+  function resetCropUI(){
+    $('cropControls').hidden = true;
+    $('cutControls').hidden = true;
+    $('commitBtn').hidden = true;
+    $('recropBtn').hidden = true;
+  }
+
+  $('fileInput').addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      sticker.img = img;
+      sticker.zoom = 1;
+      sticker.ox = 0;
+      sticker.oy = 0;
+      sticker.cut = false;
+      animeCanvas = null;
+      animeRawCanvas = null;
+      animeRawCache = {};
+      undoStack.length = 0;
+      $('zoomRange').value = 1;
+      $('zoomVal').textContent = '1.0×';
+      clampOffsets();
+      workCtx.clearRect(0,0,512,512);
+      drawCover(workCtx, img, sticker.zoom, sticker.ox, sticker.oy);
+      sticker.committed = true;
+      $('cropControls').hidden = true;
+      $('commitBtn').hidden = true;
+      $('recropBtn').hidden = false;
+      $('cutControls').hidden = false;
+      sticker.cutMode = false;
+      $('cutModeBtn').textContent = '抠图模式：关';
+      sCanvas.style.cursor = 'grab';
+      $('animeControls').hidden = sticker.style !== 'anime';
+      markStyled();
+      renderSticker();
+      if(sticker.style === 'anime'){
+        setHint('已裁好照片，开始本地 AI 动漫化…');
+        runAnime();
+      } else if(sticker.style === 'meme'){
+        setHint('已自动套上「表情包」；在「底部文字」里改气泡文案，或换其他风格。');
+      } else {
+        setHint('已自动裁成方形并套上「' + STYLE_NAMES[sticker.style] + '」；换风格、抠图或加字都行。');
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      toast('这张图读不了，换 JPG/PNG 试试');
+    };
+    img.src = url;
+  });
+
+  $('zoomRange').addEventListener('input', function(){
+    sticker.zoom = parseFloat(this.value);
+    $('zoomVal').textContent = sticker.zoom.toFixed(1) + '×';
+    clampOffsets();
+    renderSticker();
+  });
+
+  $('commitBtn').onclick = function(){
+    if(!sticker.img) return;
+    clampOffsets();
+    workCtx.clearRect(0,0,512,512);
+    drawCover(workCtx, sticker.img, sticker.zoom, sticker.ox, sticker.oy);
+    sticker.committed = true;
+    sticker.cut = false;
+    animeCanvas = null;
+    animeRawCanvas = null;
+    animeRawCache = {};
+    undoStack.length = 0;
+    $('cropControls').hidden = true;
+    $('commitBtn').hidden = true;
+    $('recropBtn').hidden = false;
+    $('cutControls').hidden = false;
+    $('animeControls').hidden = sticker.style !== 'anime';
+    markStyled();
+    renderSticker();
+    if(sticker.style === 'anime'){
+      setHint('照片已更新，重新动漫化…');
+      runAnime();
+    } else {
+      setHint('裁剪好了。可以换风格、点「抠图模式」去背景，或者加字。');
+    }
+  };
+
+  $('recropBtn').onclick = function(){
+    sticker.committed = false;
+    sticker.cutMode = false;
+    sticker.cut = false;
+    animeCanvas = null;
+    animeRawCanvas = null;
+    animeRawCache = {};
+    $('cutModeBtn').textContent = '抠图模式：关';
+    $('cutControls').hidden = true;
+    $('cropControls').hidden = false;
+    $('commitBtn').hidden = false;
+    $('recropBtn').hidden = true;
+    undoStack.length = 0;
+    sCanvas.style.cursor = 'grab';
+    renderSticker();
+    setHint('重新摆放吧，满意后点「应用」（会清空之前的抠图）。');
+  };
+
+  $('cutModeBtn').onclick = function(){
+    sticker.cutMode = !sticker.cutMode;
+    this.textContent = '抠图模式：' + (sticker.cutMode ? '开' : '关');
+    sCanvas.style.cursor = sticker.cutMode ? 'crosshair' : 'grab';
+    if(sticker.cutMode) setHint('在画布上点背景色块即可去除；点「撤销」可回退。');
+  };
+
+  $('tolRange').addEventListener('input', function(){
+    sticker.tolerance = parseInt(this.value,10);
+    $('tolVal').textContent = this.value;
+  });
+
+  function pushUndo(){
+    if(undoStack.length >= 8) undoStack.shift();
+    undoStack.push(workCtx.getImageData(0,0,512,512));
+  }
+
+  $('undoBtn').onclick = function(){
+    if(!undoStack.length){ toast('没有可撤销的操作'); return; }
+    workCtx.putImageData(undoStack.pop(),0,0);
+    markStyled();
+    renderSticker();
+  };
+
+  function floodRemove(px, py){
+    if(px < 0 || py < 0 || px >= 512 || py >= 512) return;
+    var snapshot = workCtx.getImageData(0,0,512,512);
+    var d = snapshot.data;
+    var start = py*512 + px;
+    if(d[start*4+3] === 0){ toast('这里是透明区域'); return; }
+
+    pushUndo();
+    var r0 = d[start*4], g0 = d[start*4+1], b0 = d[start*4+2];
+    var tol = sticker.tolerance;
+    var stack = new Int32Array(512*512);
+    var seen = new Uint8Array(512*512);
+    var top = 0;
+    stack[top++] = start;
+    seen[start] = 1;
+
+    while(top > 0){
+      var p = stack[--top];
+      var i = p*4;
+      if(d[i+3] === 0) continue;
+      if(Math.abs(d[i]-r0) > tol || Math.abs(d[i+1]-g0) > tol || Math.abs(d[i+2]-b0) > tol) continue;
+      d[i+3] = 0;
+
+      var x = p % 512;
+      var y = (p / 512) | 0;
+      if(x > 0 && !seen[p-1]){ seen[p-1] = 1; stack[top++] = p-1; }
+      if(x < 511 && !seen[p+1]){ seen[p+1] = 1; stack[top++] = p+1; }
+      if(y > 0 && !seen[p-512]){ seen[p-512] = 1; stack[top++] = p-512; }
+      if(y < 511 && !seen[p+512]){ seen[p+512] = 1; stack[top++] = p+512; }
+    }
+    workCtx.putImageData(snapshot,0,0);
+    sticker.cut = true;
+    markStyled();
+    renderSticker();
+  }
+
+  function canvasPoint(e){
+    var r = sCanvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * 512 / r.width,
+      y: (e.clientY - r.top) * 512 / r.height
+    };
+  }
+
+  var drag = null;
+
+  sCanvas.addEventListener('pointerdown', function(e){
+    sCanvas.setPointerCapture(e.pointerId);
+    var p = canvasPoint(e);
+
+    if(!sticker.committed){
+      if(sticker.img){
+        drag = { type:'pan', x:e.clientX, y:e.clientY };
+        sCanvas.style.cursor = 'grabbing';
+      }
+      return;
+    }
+
+    var o = sticker.overlay;
+    if(o){
+      var dx = p.x - o.x, dy = p.y - o.y;
+      if(Math.sqrt(dx*dx + dy*dy) < o.size*0.58){
+        drag = { type:'overlay', dx:dx, dy:dy };
+        return;
+      }
+    }
+
+    if(sticker.cutMode){
+      floodRemove(Math.floor(p.x), Math.floor(p.y));
+    }
+  });
+
+  sCanvas.addEventListener('pointermove', function(e){
+    if(!drag) return;
+    var p = canvasPoint(e);
+    if(drag.type === 'pan'){
+      var r = sCanvas.getBoundingClientRect();
+      var k = 512 / r.width;
+      sticker.ox += (e.clientX - drag.x) * k;
+      sticker.oy += (e.clientY - drag.y) * k;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      clampOffsets();
+      renderSticker();
+    } else if(drag.type === 'overlay' && sticker.overlay){
+      sticker.overlay.x = Math.max(0, Math.min(512, p.x - drag.dx));
+      sticker.overlay.y = Math.max(0, Math.min(512, p.y - drag.dy));
+      renderSticker();
+    }
+  });
+
+  window.addEventListener('pointerup', function(){
+    if(drag && drag.type === 'pan') sCanvas.style.cursor = 'grab';
+    drag = null;
+  });
+
+  /* 文字控件 */
+  $('topText').addEventListener('input', function(){
+    sticker.textTop = this.value;
+    if(sticker.style === 'meme') markStyled();
+    renderSticker();
+  });
+  $('bottomText').addEventListener('input', function(){
+    sticker.textBottom = this.value;
+    if(sticker.style === 'meme') markStyled();
+    renderSticker();
+  });
+  $('fontSize').addEventListener('input', function(){
+    sticker.fontSize = parseInt(this.value,10);
+    $('fontSizeVal').textContent = this.value;
+    renderSticker();
+  });
+  $('strokeRange').addEventListener('input', function(){
+    sticker.strokeWidth = parseInt(this.value,10);
+    $('strokeVal').textContent = this.value;
+    renderSticker();
+  });
+  $('textColor').addEventListener('input', function(){ sticker.textColor = this.value; renderSticker(); });
+  $('strokeColor').addEventListener('input', function(){ sticker.strokeColor = this.value; renderSticker(); });
+  $('fontSelect').addEventListener('change', function(){ sticker.font = this.value; renderSticker(); });
+
+  /* emoji 贴纸 */
+  var EMOJIS = ['😀','😂','😅','😎','🤔','😭','😡','👍','❤️','🔥','💯','🎉','🤡','💩','🐶','🐱','🍺','🌈','⭐','👀','🙏','🤝','💪','🥳','😍','😘','🥰','😊','🙂','😉','😌','😴','😜','🤪','🤓','😱','😤','🙄','😳','🥺','😢','😮','😲','🤯','💔','✨','🌟','💫','🎈','🎁','🍕','🍔','☕','🌙','🐰','🐼','🌸'];
+
+  var grid = $('emojiGrid');
+  EMOJIS.forEach(function(ch){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'emoji-btn';
+    b.textContent = ch;
+    b.onclick = function(){
+      if(sticker.overlay){
+        sticker.overlay.char = ch;
+      } else {
+        sticker.overlay = { char: ch, x: 256, y: 300, size: 110, rot: 0 };
+      }
+      $('overlayControls').hidden = false;
+      $('ovSize').value = sticker.overlay.size;
+      $('ovRot').value = sticker.overlay.rot;
+      $('ovSizeVal').textContent = sticker.overlay.size;
+      $('ovRotVal').textContent = sticker.overlay.rot + '°';
+      Array.prototype.forEach.call(grid.children, function(c){ c.classList.toggle('active', c === b); });
+      renderSticker();
+    };
+    grid.appendChild(b);
+  });
+
+  $('ovSize').addEventListener('input', function(){
+    if(!sticker.overlay) return;
+    sticker.overlay.size = parseInt(this.value,10);
+    $('ovSizeVal').textContent = this.value;
+    renderSticker();
+  });
+  $('ovRot').addEventListener('input', function(){
+    if(!sticker.overlay) return;
+    sticker.overlay.rot = parseInt(this.value,10);
+    $('ovRotVal').textContent = this.value + '°';
+    renderSticker();
+  });
+  $('ovRemove').onclick = function(){
+    sticker.overlay = null;
+    $('overlayControls').hidden = true;
+    Array.prototype.forEach.call(grid.children, function(c){ c.classList.remove('active'); });
+    renderSticker();
+  };
+
+  /* 导出 */
+  function saveSticker(kind){
+    if(animeLoading){ toast('动漫化还没完成'); return; }
+    if(sticker.style === 'anime' && !animeCanvas){ toast('先点「动漫」完成转换'); return; }
+    var S = sticker.img ? 512 : 1024;
+    var out = document.createElement('canvas');
+    out.width = out.height = S;
+    var c = out.getContext('2d');
+    drawStickerTo(c, S);
+    var isWebp = kind === 'webp';
+    var mime = isWebp ? 'image/webp' : 'image/png';
+    var dataUrl;
+    try{
+      dataUrl = out.toDataURL(mime, 0.92);
+    }catch(err){
+      toast('导出失败，请换 Chrome/Safari 试试');
+      return;
+    }
+    if(isWebp && dataUrl.indexOf('data:image/webp') !== 0){
+      toast('当前浏览器不支持 WebP，已改用 PNG');
+      dataUrl = out.toDataURL('image/png');
+      kind = 'png';
+    }
+    showResult(dataUrl, 'sticker-' + stamp() + '.' + kind);
+  }
+
+  $('savePng').onclick = function(){ saveSticker('png'); };
+  $('saveWebp').onclick = function(){ saveSticker('webp'); };
+
+  /* ============================================================
+     一句话定制（关键词规则，不联网、不用 AI）
+     ============================================================ */
+  var CUSTOM_EXAMPLES = [
+    '尊嘟假嘟',
+    '我真的会谢',
+    '已老实，求放过',
+    '早八人',
+    '期末周精神状态',
+    '主打一个陪伴',
+    '栓Q',
+    '退退退',
+    '显眼包',
+    '猫猫贴贴'
+  ];
+
+  var PLAIN = {
+    key: 'plain', label: '日常', skin: '#FFCC4D',
+    words: [],
+    faces: [
+      { eyes:'dot', mouth:'smile', brows:'none', extras:[] },
+      { eyes:'happy', mouth:'smile', brows:'normal', extras:['blush'] }
+    ],
+    emojis: ['✨','🙂','💬','🌟','😌','🎈','💫','😊'],
+    palettes: [
+      { bg:'#FFF6E5', accent:'#FFB74D' },
+      { bg:'#E5F7E8', accent:'#5BC77A' },
+      { bg:'#DDEBFF', accent:'#7FB3FF' }
+    ]
+  };
+
+  var HEROES = {
+    sad: ['😭','😢','😞','😔'],
+    angry: ['😤','😠','😡','🙄'],
+    tired: ['😪','😵','😑','😴'],
+    love: ['😍','🥰','😘','😊'],
+    happy: ['😄','😆','😎','🥳'],
+    shock: ['😱','😮','😲','🤯'],
+    eat: ['😋','🤤','😵','😄'],
+    work: ['😑','😐','😩','🙄'],
+    greet: ['👋','🙌','😊','🌙'],
+    cute: ['🐱','🐶','🐰','🐼'],
+    plain: ['🙂','😉','😌','✨']
+  };
+
+  var MOODS = [
+    {
+      key:'sad', label:'难过 / 破防', skin:'#F7DEB2',
+      words:[['不开心',3],['难过',3],['伤心',3],['想哭',3],['哭',2],['委屈',2],['郁闷',2],['失落',2],['破防',2],['心累',2],['emo',2],['泪',1]],
+      faces:[
+        { eyes:'dot', mouth:'sad', brows:'sad', extras:['tears'] },
+        { eyes:'sleepy', mouth:'sad', brows:'sad', extras:['tears'] },
+        { eyes:'x', mouth:'sad', brows:'sad', extras:['tears'] }
+      ],
+      emojis:['😭','💔','😞','😢','☔','😔','💧','🥀','🌧️'],
+      palettes:[
+        { bg:'#DDEBFF', accent:'#7FB3FF' },
+        { bg:'#E6E1FF', accent:'#9B8CFF' },
+        { bg:'#E3F0F7', accent:'#6FB3D9' }
+      ]
+    },
+    {
+      key:'angry', label:'生气 / 无语', skin:'#FFCC4D',
+      words:[['生气',3],['气死',3],['愤怒',3],['烦',2],['无语',3],['离谱',2],['讨厌',2],['裂开',2],['怒',2],['受够',2],['服了',2],['会谢',3],['退退退',3]],
+      faces:[
+        { eyes:'angry', mouth:'flat', brows:'angry', extras:[] },
+        { eyes:'angry', mouth:'smirk', brows:'angry', extras:[] },
+        { eyes:'dot', mouth:'flat', brows:'angry', extras:[] }
+      ],
+      emojis:['😤','💢','🔥','😠','🙄','😡','🤬','💥'],
+      palettes:[
+        { bg:'#FFD9D9', accent:'#FF6B6B' },
+        { bg:'#FFE4D6', accent:'#FF8A50' },
+        { bg:'#F3E3FF', accent:'#B57BFF' }
+      ]
+    },
+    {
+      key:'tired', label:'累了 / 打工人', skin:'#F7DEB2',
+      words:[['累',2],['困',2],['睡',1],['加班',3],['打工',2],['上班',2],['周一',2],['摸鱼',2],['摆烂',2],['躺平',2],['熬夜',2],['搬砖',2],['下班',1],['通勤',2],['早八',2],['老实',2],['求放过',3],['期末',3],['考试',2],['班味',3]],
+      faces:[
+        { eyes:'sleepy', mouth:'flat', brows:'sad', extras:['sweat'] },
+        { eyes:'sleepy', mouth:'sad', brows:'sad', extras:['sweat'] },
+        { eyes:'dot', mouth:'flat', brows:'sad', extras:['sweat'] }
+      ],
+      emojis:['😪','💤','☕','😵','🛌','😴','😑','🌙'],
+      palettes:[
+        { bg:'#E8E3FF', accent:'#9B8CFF' },
+        { bg:'#E3F0FF', accent:'#5B9BFF' },
+        { bg:'#E9E4DA', accent:'#B8A78E' }
+      ]
+    },
+    {
+      key:'love', label:'喜欢 / 感谢', skin:'#FFB3C1',
+      words:[['爱',2],['喜欢',3],['想你',3],['心动',2],['么么',2],['亲亲',2],['抱抱',2],['谢谢',3],['感谢',3],['笔芯',2],['贴贴',2],['宝贝',2],['栓q',3],['搭子',2]],
+      faces:[
+        { eyes:'heart', mouth:'smile', brows:'normal', extras:['blush'] },
+        { eyes:'happy', mouth:'kiss', brows:'normal', extras:['blush'] },
+        { eyes:'dot', mouth:'smile', brows:'normal', extras:['blush'] }
+      ],
+      emojis:['❤️','😍','🥰','💕','😘','💗','💞','🌹'],
+      palettes:[
+        { bg:'#FFE1E9', accent:'#FF7AA2' },
+        { bg:'#FFE8F3', accent:'#FF9AC1' },
+        { bg:'#FFEFE0', accent:'#FFAB76' }
+      ]
+    },
+    {
+      key:'happy', label:'开心 / 好耶', skin:'#FFCC4D',
+      words:[['开心',3],['高兴',3],['快乐',3],['哈哈',2],['好耶',3],['棒',2],['赞',2],['爽',2],['笑',1],['美滋滋',3],['幸福',2],['耶',1],['显眼包',3]],
+      faces:[
+        { eyes:'happy', mouth:'grin', brows:'normal', extras:['blush'] },
+        { eyes:'dot', mouth:'smile', brows:'normal', extras:['blush'] },
+        { eyes:'happy', mouth:'open', brows:'raised', extras:[] }
+      ],
+      emojis:['😄','🥳','✨','🎉','😆','😎','🌈','🌟'],
+      palettes:[
+        { bg:'#FFF3C4', accent:'#FFC93C' },
+        { bg:'#E5F7E8', accent:'#5BC77A' },
+        { bg:'#FFE9D6', accent:'#FF9A50' }
+      ]
+    },
+    {
+      key:'shock', label:'震惊 / 啊这', skin:'#FFCC4D',
+      words:[['震惊',3],['居然',2],['没想到',2],['什么',1],['啊这',3],['竟然',2],['天哪',3],['真的假的',3],['离谱',1],['尊嘟',3],['假嘟',2],['精神状态',3]],
+      faces:[
+        { eyes:'dot', mouth:'open', brows:'raised', extras:[] },
+        { eyes:'star', mouth:'open', brows:'raised', extras:[] },
+        { eyes:'x', mouth:'open', brows:'raised', extras:['sweat'] }
+      ],
+      emojis:['😱','😮','❓','💥','😲','🤯','😨','💫'],
+      palettes:[
+        { bg:'#FFF0D6', accent:'#FFA726' },
+        { bg:'#FFE1E1', accent:'#FF7070' },
+        { bg:'#E8E3FF', accent:'#9B8CFF' }
+      ]
+    },
+    {
+      key:'eat', label:'干饭 / 馋了', skin:'#FFCC4D',
+      words:[['吃',2],['饿',3],['饭',1],['奶茶',3],['火锅',3],['烧烤',3],['零食',2],['喝',1],['馋',3],['夜宵',3],['外卖',2]],
+      faces:[
+        { eyes:'happy', mouth:'tongue', brows:'normal', extras:['blush'] },
+        { eyes:'heart', mouth:'tongue', brows:'normal', extras:['blush'] },
+        { eyes:'dot', mouth:'grin', brows:'raised', extras:[] }
+      ],
+      emojis:['🍜','🍰','🍲','🤤','🍚','🍕','🍔','🍩'],
+      palettes:[
+        { bg:'#FFE8D6', accent:'#FF8A50' },
+        { bg:'#FFF3C4', accent:'#FFC93C' },
+        { bg:'#FFE1E1', accent:'#FF7070' }
+      ]
+    },
+    {
+      key:'work', label:'上班 / 需求', skin:'#F7DEB2',
+      words:[['老板',2],['同事',2],['需求',2],['改稿',3],['甲方',3],['会议',2],['kpi',3],['周报',3],['画饼',3],['项目',1],['开会',2],['ddl',3]],
+      faces:[
+        { eyes:'sleepy', mouth:'flat', brows:'sad', extras:['sweat'] },
+        { eyes:'dot', mouth:'smirk', brows:'sad', extras:['sweat'] },
+        { eyes:'angry', mouth:'flat', brows:'angry', extras:[] }
+      ],
+      emojis:['💼','💻','📄','📊','☕','📁','⌨️','💡'],
+      palettes:[
+        { bg:'#E3F0FF', accent:'#5B9BFF' },
+        { bg:'#E9E4DA', accent:'#B8A78E' },
+        { bg:'#E8E3FF', accent:'#9B8CFF' }
+      ]
+    },
+    {
+      key:'greet', label:'问候 / 晚安', skin:'#FFCC4D',
+      words:[['早安',3],['早上好',3],['晚安',3],['你好',2],['拜拜',2],['再见',2],['加油',3],['辛苦',2],['好梦',3],['在吗',2],['收到',2]],
+      faces:[
+        { eyes:'happy', mouth:'smile', brows:'normal', extras:['blush'] },
+        { eyes:'dot', mouth:'smile', brows:'normal', extras:[] },
+        { eyes:'sleepy', mouth:'smile', brows:'normal', extras:[] }
+      ],
+      emojis:['👋','🌞','🙌','🌙','😊','✨','🤝','🌻'],
+      palettes:[
+        { bg:'#E5F7E8', accent:'#5BC77A' },
+        { bg:'#FFF3C4', accent:'#FFC93C' },
+        { bg:'#DDEBFF', accent:'#7FB3FF' }
+      ]
+    },
+    {
+      key:'cute', label:'可爱 / 贴贴', skin:'#FFB3C1',
+      words:[['猫',2],['狗',2],['可爱',3],['萌',2],['宝宝',2],['兔',2],['贴贴',2],['毛孩子',3],['喵',2],['汪',2]],
+      faces:[
+        { eyes:'happy', mouth:'kiss', brows:'normal', extras:['blush','catears'] },
+        { eyes:'heart', mouth:'smile', brows:'normal', extras:['blush','catears'] },
+        { eyes:'dot', mouth:'tongue', brows:'normal', extras:['blush'] }
+      ],
+      emojis:['🐱','🐶','💗','🐾','🌸','🐰','🐼','🌷'],
+      palettes:[
+        { bg:'#FFEAF3', accent:'#FF9AC1' },
+        { bg:'#FFF3C4', accent:'#FFC93C' },
+        { bg:'#E5F7E8', accent:'#5BC77A' }
+      ]
+    }
+  ];
+
+  var customState = {
+    text: '',
+    face: null,
+    emoji: '',
+    hero: '',
+    heroPool: [],
+    minis: [],
+    count: 10,
+    style: 'dopamine',
+    variant: 0,
+    palette: null,
+    transparent: false,
+    decor: 0,
+    matched: [],
+    moodLabel: '',
+    moodKey: '',
+    short: '',
+    layout: 0
+  };
+
+  var customEmojiCtx = $('customEmojiCanvas').getContext('2d');
+  var customStickerCtx = $('customStickerCanvas').getContext('2d');
+
+  function detectMood(text){
+    var lower = String(text).toLowerCase();
+    var best = null, bestScore = 0, bestHits = [];
+    MOODS.concat([PLAIN]).forEach(function(m){
+      var score = 0, hits = [];
+      (m.words || []).forEach(function(pair){
+        if(lower.indexOf(String(pair[0]).toLowerCase()) !== -1){
+          score += pair[1] || 1;
+          hits.push(pair[0]);
+        }
+      });
+      if(score > bestScore){
+        bestScore = score;
+        best = m;
+        bestHits = hits;
+      }
+    });
+    return { mood: best || PLAIN, matched: bestHits, score: bestScore };
+  }
+
+  function wrapCustomText(ctx, text, maxW){
+    var chars = Array.from(String(text).trim());
+    var lines = [], line = '';
+    chars.forEach(function(ch){
+      if(ch === '\n'){ lines.push(line); line = ''; return; }
+      var test = line + ch;
+      if(line && ctx.measureText(test).width > maxW){
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    });
+    if(line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+
+  var customFaceSprite = document.createElement('canvas');
+  customFaceSprite.width = customFaceSprite.height = 1024;
+  var customFaceSpriteCtx = customFaceSprite.getContext('2d');
+  var customFaceSil = document.createElement('canvas');
+  customFaceSil.width = customFaceSil.height = 1024;
+  var customFaceSilCtx = customFaceSil.getContext('2d');
+  var customSpriteDirty = true;
+
+  function buildCustomSprite(){
+    if(!customState.face) return;
+    var st = {
+      skin: customState.face.skin,
+      eyes: customState.face.eyes,
+      mouth: customState.face.mouth,
+      brows: customState.face.brows,
+      extras: new Set(customState.face.extras),
+      bg: 'transparent'
+    };
+    customFaceSpriteCtx.clearRect(0,0,1024,1024);
+    drawFace(customFaceSpriteCtx, 1024, st);
+    customFaceSilCtx.clearRect(0,0,1024,1024);
+    customFaceSilCtx.drawImage(customFaceSprite,0,0);
+    customFaceSilCtx.globalCompositeOperation = 'source-in';
+    customFaceSilCtx.fillStyle = '#fff';
+    customFaceSilCtx.fillRect(0,0,1024,1024);
+    customFaceSilCtx.globalCompositeOperation = 'source-over';
+    customSpriteDirty = false;
+  }
+
+  function drawFaceSprite(ctx, cx, cy, size, rot){
+    if(customSpriteDirty) buildCustomSprite();
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot || 0);
+    var r = 9;
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,20,.22)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 9;
+    ctx.drawImage(customFaceSil, -size/2, -size/2, size, size);
+    ctx.restore();
+    for(var a=Math.PI/8; a<Math.PI*2; a+=Math.PI/8){
+      ctx.drawImage(customFaceSil, -size/2 + Math.cos(a)*r, -size/2 + Math.sin(a)*r, size, size);
+    }
+    ctx.drawImage(customFaceSprite, -size/2, -size/2, size, size);
+    ctx.restore();
+  }
+
+  function fitTextBlock(ctx, text, maxW, maxLines, start, min, font){
+    var size = start, lines = [];
+    while(size > min){
+      ctx.font = '900 ' + size + 'px ' + font;
+      lines = wrapCustomText(ctx, text, maxW);
+      if(lines.length <= maxLines){
+        return { size:size, lines:lines, lh:size*1.16 };
+      }
+      size -= 2;
+    }
+    size = min;
+    ctx.font = '900 ' + size + 'px ' + font;
+    lines = wrapCustomText(ctx, text, maxW);
+    if(lines.length > maxLines){
+      lines = lines.slice(0, maxLines);
+      var arr = Array.from(lines[maxLines-1]);
+      lines[maxLines-1] = arr.slice(0, Math.max(1, arr.length-1)).join('') + '…';
+    }
+    return { size:size, lines:lines, lh:size*1.16 };
+  }
+
+  function drawTextLines(ctx, fit, cx, cy, color, font){
+    font = font || FONTS.sans;
+    var total = fit.lines.length * fit.lh;
+    ctx.save();
+    ctx.font = '900 ' + fit.size + 'px ' + font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    fit.lines.forEach(function(ln, i){
+      var y = cy - total/2 + fit.lh/2 + i*fit.lh;
+      ctx.fillText(ln, cx, y);
+    });
+    ctx.restore();
+  }
+
+  function drawBadge(ctx, x, y, text, pal){
+    ctx.save();
+    ctx.font = '800 19px ' + FONTS.sans;
+    var w = ctx.measureText(text).width + 36;
+    ctx.shadowColor = 'rgba(40,30,20,.14)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#fff';
+    rr(ctx, x, y, w, 38, 19);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = pal.accent;
+    ctx.font = '800 18px ' + FONTS.sans;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + w/2, y + 19.5);
+    ctx.restore();
+    return w;
+  }
+
+  function layoutPoster(ctx, data, pal){
+    if(!data.transparent){
+      var g = ctx.createLinearGradient(0,0,512,512);
+      g.addColorStop(0, shade(pal.bg, 0.32));
+      g.addColorStop(1, pal.bg);
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,512,512);
+
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = pal.accent;
+      circle(ctx, 432, 78, 112); ctx.fill();
+      circle(ctx, 70, 446, 70); ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = '#2b2622';
+      for(var yy=40; yy<512; yy+=40){
+        for(var xx=40; xx<512; xx+=40){
+          circle(ctx, xx, yy, 1.6);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    drawFaceSprite(ctx, 256, 180, 368, -0.04);
+    drawBadge(ctx, 30, 30, data.short || '日常', pal);
+
+    var fit = fitTextBlock(ctx, data.text, 392, 2, 56, 30, FONTS.sans);
+    var h = fit.lines.length * fit.lh + 34;
+    var y = 476 - h;
+
+    ctx.save();
+    ctx.translate(256, y + h/2);
+    ctx.rotate(-0.02);
+    ctx.shadowColor = 'rgba(40,30,20,.18)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#fff';
+    rr(ctx, -215, -h/2, 430, h, 26);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(256, y + h/2);
+    ctx.rotate(-0.02);
+    ctx.fillStyle = pal.accent;
+    rr(ctx, -205, -h/2 + 14, 8, h - 28, 4);
+    ctx.fill();
+    ctx.restore();
+
+    drawTextLines(ctx, fit, 256, y + h/2, '#2b2622', FONTS.sans);
+
+    sparkle(ctx, 86, 120, 15, 'rgba(255,255,255,.85)');
+    sparkle(ctx, 432, 392, 12, pal.accent);
+    sparkle(ctx, 70, 370, 9, pal.accent);
+  }
+
+  function layoutBubble(ctx, data, pal){
+    if(!data.transparent){
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0,0,512,512);
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = pal.accent;
+      var dots = [[60,80,10],[110,430,7],[450,150,12],[420,420,9],[80,300,6],[470,320,5]];
+      dots.forEach(function(d){
+        circle(ctx, d[0], d[1], d[2]);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    drawFaceSprite(ctx, 142, 300, 306, 0.03);
+
+    var fit = fitTextBlock(ctx, data.text, 176, 5, 36, 24, FONTS.sans);
+    var bh = Math.max(176, fit.lines.length * fit.lh + 58);
+    var bx = 248, by = 288 - bh/2, bw = 232;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,20,.16)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#fff';
+    rr(ctx, bx, by, bw, bh, 28);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(bx + 6, 288 + 8);
+    ctx.lineTo(bx - 26, 288 + 32);
+    ctx.lineTo(bx + 6, 288 + 56);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    drawTextLines(ctx, fit, bx + bw/2, 288, '#2b2622', FONTS.sans);
+    drawBadge(ctx, 358, 432, data.short || '日常', pal);
+
+    sparkle(ctx, 74, 150, 12, 'rgba(255,255,255,.8)');
+    sparkle(ctx, 470, 250, 10, pal.accent);
+  }
+
+  function layoutPolaroidCustom(ctx, data, pal){
+    var pc = document.createElement('canvas');
+    pc.width = pc.height = 512;
+    var p = pc.getContext('2d');
+
+    p.save();
+    p.shadowColor = 'rgba(40,30,20,.3)';
+    p.shadowBlur = 26;
+    p.shadowOffsetY = 16;
+    p.fillStyle = '#fff';
+    rr(p, 40, 24, 432, 464, 10);
+    p.fill();
+    p.restore();
+
+    p.save();
+    rr(p, 62, 46, 388, 336, 4);
+    p.clip();
+    var g = p.createLinearGradient(0,46,0,382);
+    g.addColorStop(0, shade(pal.bg, 0.35));
+    g.addColorStop(1, pal.bg);
+    p.fillStyle = g;
+    p.fillRect(62,46,388,336);
+    p.save();
+    p.globalAlpha = 0.22;
+    p.fillStyle = pal.accent;
+    circle(p, 390, 120, 86); p.fill();
+    circle(p, 110, 330, 54); p.fill();
+    p.restore();
+    p.restore();
+
+    drawFaceSprite(p, 256, 196, 250, -0.03);
+
+    var fit = fitTextBlock(p, data.text, 340, 2, 38, 22, FONTS.sans);
+    drawTextLines(p, fit, 256, 432, '#2b2622', FONTS.sans);
+
+    p.save();
+    p.translate(256, 30);
+    p.rotate(-0.05);
+    p.fillStyle = 'rgba(255,255,255,.55)';
+    p.fillRect(-54,-14,108,28);
+    p.strokeStyle = 'rgba(255,255,255,.75)';
+    p.strokeRect(-54,-14,108,28);
+    p.restore();
+
+    drawBadge(p, 70, 58, data.short || '日常', pal);
+
+    ctx.save();
+    ctx.translate(256,256);
+    ctx.rotate(-0.025);
+    ctx.translate(-256,-256);
+    ctx.drawImage(pc,0,0);
+    ctx.restore();
+
+    sparkle(ctx, 70, 120, 12, pal.accent);
+    sparkle(ctx, 450, 360, 10, pal.accent);
+  }
+
+  var emojiStickerCache = {};
+  var TWEMOJI_BASE = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/';
+  var emojiRemote = {};
+  var emojiRenderTimer = null;
+
+  function twemojiFile(ch){
+    var cps = Array.from(ch).map(function(c){ return c.codePointAt(0).toString(16); });
+    cps = cps.filter(function(h){ return h !== 'fe0f'; });
+    return cps.join('-');
+  }
+
+  function requestEmoji(ch){
+    if(emojiRemote[ch]) return;
+    emojiRemote[ch] = { status:'loading' };
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function(){
+      emojiRemote[ch] = { status:'ok', img:img };
+      delete emojiStickerCache[ch];
+      if(emojiRenderTimer) clearTimeout(emojiRenderTimer);
+      emojiRenderTimer = setTimeout(function(){
+        emojiRenderTimer = null;
+        try{ renderCustom(); }catch(err){}
+        try{
+          if(sticker.style === 'meme'){
+            markStyled();
+            renderSticker();
+          }
+        }catch(err){}
+      }, 40);
+    };
+    img.onerror = function(){
+      emojiRemote[ch] = { status:'fail' };
+    };
+    img.src = TWEMOJI_BASE + twemojiFile(ch) + '.svg';
+  }
+
+  function getEmojiSticker(ch){
+    if(emojiStickerCache[ch]) return emojiStickerCache[ch];
+    var rec = emojiRemote[ch];
+    if(!rec) requestEmoji(ch);
+    var remote = (rec && rec.status === 'ok') ? rec.img : null;
+
+    var SZ = 768;
+    var base = document.createElement('canvas');
+    base.width = base.height = SZ;
+    var b = base.getContext('2d');
+    b.textAlign = 'center';
+    b.textBaseline = 'middle';
+    if(remote && remote.naturalWidth){
+      var side = 600;
+      b.drawImage(remote, (SZ - side)/2, (SZ - side)/2, side, side);
+    } else {
+      b.font = '560px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+      b.fillText(ch, SZ/2, SZ/2 + 10);
+    }
+
+    var sil = document.createElement('canvas');
+    sil.width = sil.height = SZ;
+    var s = sil.getContext('2d');
+    s.drawImage(base, 0, 0);
+    s.globalCompositeOperation = 'source-in';
+    s.fillStyle = '#fff';
+    s.fillRect(0, 0, SZ, SZ);
+
+    var out = document.createElement('canvas');
+    out.width = out.height = SZ;
+    var o = out.getContext('2d');
+    var r = 15;
+    for(var a=0; a<Math.PI*2; a+=Math.PI/8){
+      o.drawImage(sil, Math.cos(a)*r, Math.sin(a)*r);
+    }
+    o.drawImage(base, 0, 0);
+    emojiStickerCache[ch] = out;
+    return out;
+  }
+
+  function drawEmojiSticker(ctx, ch, x, y, size, rot){
+    var img = getEmojiSticker(ch || '✨');
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.shadowColor = 'rgba(40,30,20,.16)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 7;
+    ctx.drawImage(img, -size/2, -size/2, size, size);
+    ctx.restore();
+  }
+
+  function drawTapeRect(ctx, x, y, w, h, rot, color){
+    ctx.save();
+    ctx.translate(x + w/2, y + h/2);
+    ctx.rotate(rot || 0);
+    ctx.fillStyle = color || 'rgba(255,255,255,.6)';
+    ctx.fillRect(-w/2, -h/2, w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,.5)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-w/2, -h/2, w, h);
+    ctx.restore();
+  }
+
+  function drawBarcode(ctx, x, y, w, h, color){
+    var bars = [2,1,3,1,2,4,1,2,1,3,2,1,4,1,2,3,1,1,3,2,1,4,2,1];
+    var total = 0;
+    bars.forEach(function(b){ total += b; });
+    ctx.save();
+    ctx.fillStyle = color || '#111';
+    var cx = x;
+    bars.forEach(function(b, i){
+      var bw = b / total * w;
+      if(i % 2 === 0) ctx.fillRect(cx, y, bw, h);
+      cx += bw;
+    });
+    ctx.restore();
+  }
+
+  function drawBadgeY2K(ctx, x, y, text){
+    ctx.save();
+    ctx.font = '800 18px ' + FONTS.heavy;
+    var w = ctx.measureText(text).width + 30;
+    ctx.fillStyle = '#C8FF00';
+    ctx.fillRect(x, y, w, 32);
+    ctx.fillStyle = '#000';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + w/2, y + 17);
+    ctx.restore();
+    return w;
+  }
+
+  function drawChromeLines(ctx, fit, cx, cy){
+    var total = fit.lines.length * fit.lh;
+    ctx.save();
+    ctx.font = '900 ' + fit.size + 'px ' + FONTS.heavy;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    var g = ctx.createLinearGradient(0, cy-90, 0, cy+90);
+    g.addColorStop(0, '#FFFFFF');
+    g.addColorStop(0.38, '#EAF6FF');
+    g.addColorStop(0.5, '#9DB6C9');
+    g.addColorStop(0.56, '#FFFFFF');
+    g.addColorStop(0.78, '#D8E8F5');
+    g.addColorStop(1, '#FFFFFF');
+    fit.lines.forEach(function(ln, i){
+      var y = cy - total/2 + fit.lh/2 + i*fit.lh;
+      ctx.fillStyle = '#FF2D95';
+      ctx.fillText(ln, cx + 7, y + 7);
+      ctx.lineWidth = 20;
+      ctx.strokeStyle = '#000';
+      ctx.strokeText(ln, cx, y);
+      ctx.fillStyle = g;
+      ctx.fillText(ln, cx, y);
+    });
+    ctx.restore();
+  }
+
+  function sheetDopamine(ctx, data){
+    var pal = data.palette || { bg:'#FFF0F6', accent:'#FF7AA2' };
+    if(!data.transparent){
+      var g = ctx.createLinearGradient(0,0,512,512);
+      g.addColorStop(0,'#FFC9DE');
+      g.addColorStop(0.5,'#CFEEFF');
+      g.addColorStop(1,'#FFF0A8');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,512,512);
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = '#fff';
+      for(var yy=24; yy<512; yy+=28){
+        for(var xx=24; xx<512; xx+=28){
+          circle(ctx, xx, yy, 1.8);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = pal.accent;
+      circle(ctx, 448, 58, 96); ctx.fill();
+      circle(ctx, 50, 470, 64); ctx.fill();
+      ctx.restore();
+    }
+
+    drawEmojiSticker(ctx, data.minis[0] || '✨', 424, 108, 135, 0.18);
+    drawEmojiSticker(ctx, data.minis[1] || '💗', 438, 300, 105, -0.14);
+    drawEmojiSticker(ctx, data.minis[2] || '⭐', 96, 360, 90, 0.1);
+    drawEmojiSticker(ctx, data.hero || '😄', 190, 200 + (data.variant||0)*6, 370, -0.06);
+
+    drawBadge(ctx, 26, 26, data.short || '日常', pal);
+
+    var fit = fitTextBlock(ctx, data.text, 400, 2, 48, 26, FONTS.round);
+    var h = fit.lines.length * fit.lh + 34;
+    var y = 500 - h;
+
+    ctx.save();
+    ctx.translate(256, y + h/2);
+    ctx.rotate(-0.03);
+    ctx.shadowColor = 'rgba(40,30,20,.16)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 7;
+    ctx.fillStyle = '#fff';
+    rr(ctx, -215, -h/2, 430, h, 24);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(256, y - 4);
+    ctx.rotate(-0.05);
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = pal.accent;
+    rr(ctx, -40, -7, 80, 16, 4);
+    ctx.fill();
+    ctx.restore();
+
+    drawTextLines(ctx, fit, 256, y + h/2, '#2b2622', FONTS.round);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(43,38,34,.5)';
+    ctx.font = '800 11px ' + FONTS.mono;
+    ctx.textAlign = 'right';
+    ctx.fillText('STICKER PACK · NO.001', 486, 494);
+    ctx.restore();
+
+    sparkle(ctx, 60, 120, 14, 'rgba(255,255,255,.9)');
+    sparkle(ctx, 456, 420, 12, pal.accent);
+    sparkle(ctx, 150, 456, 9, pal.accent);
+  }
+
+  function sheetY2K(ctx, data){
+    if(!data.transparent){
+      ctx.fillStyle = '#0B0B0B';
+      ctx.fillRect(0,0,512,512);
+
+      ctx.save();
+      ctx.fillStyle = '#C8FF00';
+      circle(ctx, 440, 60, 120);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = '#FF2D95';
+      circle(ctx, 50, 470, 90);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.08)';
+      ctx.lineWidth = 1;
+      for(var i=0; i<=512; i+=32){
+        ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(512,i); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      for(var x=0; x<512; x+=16){
+        ctx.fillStyle = (x/16) % 2 ? '#fff' : '#000';
+        ctx.fillRect(x, 492, 16, 20);
+      }
+      ctx.restore();
+    }
+
+    drawEmojiSticker(ctx, data.minis[0] || '⭐', 424, 118, 130, 0.2);
+    drawEmojiSticker(ctx, data.minis[1] || '⚡', 438, 300, 100, -0.2);
+    drawEmojiSticker(ctx, data.hero || '😎', 198, 195, 380, -0.06);
+
+    drawBadgeY2K(ctx, 24, 24, data.short || '日常');
+
+    var fit = fitTextBlock(ctx, data.text, 430, 2, 54, 28, FONTS.heavy);
+    drawChromeLines(ctx, fit, 256, 408);
+
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 12px ' + FONTS.mono;
+    ctx.textAlign = 'left';
+    ctx.fillText('ACID ★ 2026', 26, 470);
+    ctx.restore();
+
+    drawBarcode(ctx, 396, 448, 90, 26, '#FFFFFF');
+
+    sparkle(ctx, 72, 130, 16, '#C8FF00');
+    sparkle(ctx, 448, 220, 12, '#FFFFFF');
+    sparkle(ctx, 90, 400, 10, '#FF2D95');
+  }
+
+  function sheetDiary(ctx, data){
+    var pal = data.palette || { bg:'#FFF8EC', accent:'#F2A7B5' };
+    if(!data.transparent){
+      ctx.fillStyle = '#FFF8EC';
+      ctx.fillRect(0,0,512,512);
+      ctx.save();
+      ctx.fillStyle = 'rgba(43,38,34,.08)';
+      for(var yy=20; yy<512; yy+=24){
+        for(var xx=20; xx<512; xx+=24){
+          circle(ctx, xx, yy, 1.5);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      drawTapeRect(ctx, 26, 36, 116, 28, -0.32, 'rgba(255,214,102,.8)');
+      drawTapeRect(ctx, 378, 26, 94, 24, 0.2, 'rgba(255,183,197,.8)');
+    }
+
+    drawEmojiSticker(ctx, data.minis[0] || '🌸', 414, 130, 130, 0.15);
+    drawEmojiSticker(ctx, data.minis[1] || '💗', 424, 300, 100, -0.15);
+    drawEmojiSticker(ctx, data.minis[2] || '✿', 96, 360, 88, 0.12);
+    drawEmojiSticker(ctx, data.hero || '😊', 190, 200, 370, 0.04);
+
+    drawBadge(ctx, 26, 26, data.short || '日常', pal);
+
+    var fit = fitTextBlock(ctx, data.text, 390, 2, 46, 25, FONTS.round);
+    var h = fit.lines.length * fit.lh + 36;
+    var y = 500 - h;
+
+    ctx.save();
+    ctx.translate(256, y + h/2);
+    ctx.rotate(-0.02);
+    ctx.shadowColor = 'rgba(40,30,20,.12)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#fff';
+    rr(ctx, -210, -h/2, 420, h, 6);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(120, y + h - 16);
+    ctx.quadraticCurveTo(256, y + h - 6, 392, y + h - 18);
+    ctx.stroke();
+    ctx.restore();
+
+    drawTextLines(ctx, fit, 256, y + h/2 - 3, '#3a2f28', FONTS.round);
+    drawTapeRect(ctx, 200, y - 10, 112, 24, -0.06, 'rgba(255,214,102,.82)');
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(43,38,34,.55)';
+    ctx.font = '700 13px ' + FONTS.kai;
+    ctx.textAlign = 'right';
+    ctx.fillText('2026.12.11  good day', 486, 492);
+    ctx.restore();
+
+    sparkle(ctx, 70, 120, 12, pal.accent);
+    sparkle(ctx, 452, 412, 10, pal.accent);
+    sparkle(ctx, 150, 460, 8, pal.accent);
+  }
+
+  function sheetGrid(ctx, data, pal){
+    var style = data.style || 'dopamine';
+    var count = (data.minis ? data.minis.length : 0) + 1;
+
+    if(style === 'y2k'){
+      ctx.fillStyle = '#0B0B0B';
+      ctx.fillRect(0,0,512,512);
+      ctx.save(); ctx.fillStyle = '#C8FF00'; circle(ctx, 450, 50, 100); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.fillStyle = '#FF2D95'; circle(ctx, 40, 470, 70); ctx.fill(); ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.07)';
+      ctx.lineWidth = 1;
+      for(var gi=0; gi<=512; gi+=32){
+        ctx.beginPath(); ctx.moveTo(gi,0); ctx.lineTo(gi,512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,gi); ctx.lineTo(512,gi); ctx.stroke();
+      }
+      ctx.restore();
+    } else if(style === 'diary'){
+      ctx.fillStyle = '#FFF8EC';
+      ctx.fillRect(0,0,512,512);
+      ctx.save();
+      ctx.fillStyle = 'rgba(43,38,34,.08)';
+      for(var yy=16; yy<512; yy+=22){
+        for(var xx=16; xx<512; xx+=22){
+          circle(ctx, xx, yy, 1.4); ctx.fill();
+        }
+      }
+      ctx.restore();
+      drawTapeRect(ctx, 324, 34, 150, 26, 0.08, 'rgba(255,214,102,.8)');
+    } else {
+      var g = ctx.createLinearGradient(0,0,512,512);
+      g.addColorStop(0,'#FFC9DE');
+      g.addColorStop(0.5,'#CFEEFF');
+      g.addColorStop(1,'#FFF0A8');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,512,512);
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      ctx.fillStyle = '#fff';
+      for(var dy=18; dy<512; dy+=26){
+        for(var dx=18; dx<512; dx+=26){
+          circle(ctx, dx, dy, 1.6); ctx.fill();
+        }
+      }
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = pal.accent;
+      circle(ctx, 470, 40, 80); ctx.fill(); circle(ctx, 40, 480, 56); ctx.fill();
+      ctx.restore();
+    }
+
+    if(style === 'y2k'){
+      drawBadgeY2K(ctx, 20, 20, data.short || '日常');
+    } else {
+      drawBadge(ctx, 20, 20, data.short || '日常', pal);
+    }
+
+    var fit = fitTextBlock(ctx, data.text, 360, 1, 28, 18, FONTS.sans);
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,20,.14)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = '#fff';
+    rr(ctx, 110, 16, 380, 52, 18);
+    ctx.fill();
+    ctx.restore();
+    drawTextLines(ctx, fit, 300, 42, '#2b2622', FONTS.sans);
+
+    var cols = count <= 10 ? 5 : (count <= 20 ? 5 : 8);
+    var rows = Math.ceil(count / cols);
+    var areaX = 16, areaY = 92, areaW = 480, areaH = 392;
+    var cell = Math.min(areaW/cols, areaH/rows);
+    var gridW = cols*cell, gridH = rows*cell;
+    var startX = areaX + (areaW-gridW)/2;
+    var startY = areaY + (areaH-gridH)/2;
+    var chars = [data.hero || '😄'].concat(data.minis || []);
+
+    for(var i=0; i<chars.length; i++){
+      var c = i % cols;
+      var r = Math.floor(i / cols);
+      var x = startX + cell*(c + 0.5);
+      var y = startY + cell*(r + 0.5);
+      var rot = ((i*37) % 9 - 4) * 0.02;
+      drawEmojiSticker(ctx, chars[i], x, y, cell*0.9, rot);
+    }
+
+    ctx.save();
+    ctx.fillStyle = style === 'y2k' ? '#C8FF00' : 'rgba(43,38,34,.55)';
+    ctx.font = '800 10px ' + FONTS.mono;
+    ctx.textAlign = 'left';
+    ctx.fillText('STICKER PACK · ' + count + ' PCS', 20, 502);
+    ctx.restore();
+
+    if(style === 'y2k'){
+      drawBarcode(ctx, 402, 488, 86, 18, '#FFFFFF');
+    }
+
+    sparkle(ctx, 70, 90, 10, style === 'y2k' ? '#C8FF00' : 'rgba(255,255,255,.9)');
+    sparkle(ctx, 470, 470, 9, style === 'y2k' ? '#FF2D95' : pal.accent);
+  }
+
+  function drawCustomSticker(ctx, S, data){
+    var k = S / 512;
+    ctx.save();
+    ctx.scale(k, k);
+    ctx.clearRect(0, 0, 512, 512);
+    var pal = data.palette || { bg:'#FFF6E5', accent:'#FFB74D' };
+    if((data.count || 4) > 4){
+      sheetGrid(ctx, data, pal);
+    } else if(data.style === 'y2k'){
+      sheetY2K(ctx, data);
+    } else if(data.style === 'diary'){
+      sheetDiary(ctx, data);
+    } else {
+      sheetDopamine(ctx, data);
+    }
+    ctx.restore();
+  }
+
+  function pickHero(t, m){
+    var map = [
+      ['墨镜','😎'], ['眼镜','🤓'], ['猫耳','🐱'], ['猫','🐱'], ['狗','🐶'], ['汪','🐶'],
+      ['光环','😇'], ['恶魔角','😈'], ['哭','😭'], ['眼泪','😭'],
+      ['喜欢','😍'], ['爱','😍'], ['谢谢','🥰'], ['栓q','🥰'],
+      ['生气','😡'], ['怒','😡'], ['退退退','😤'], ['会谢','🙄'], ['无语','🙄'],
+      ['累','😪'], ['困','😪'], ['早八','😴'], ['期末','😵'], ['老实','😑'],
+      ['吃','😋'], ['饿','😋'], ['馋','😋'], ['奶茶','😋'],
+      ['震惊','😱'], ['尊嘟','😱'], ['假嘟','😱'], ['啊这','😱'],
+      ['开心','😄'], ['好耶','😆'], ['收到','🙌'], ['在吗','👋'], ['晚安','😴']
+    ];
+    var lower = String(t).toLowerCase();
+    for(var i=0; i<map.length; i++){
+      if(lower.indexOf(map[i][0].toLowerCase()) !== -1) return map[i][1];
+    }
+    var pool = HEROES[m.key] || HEROES.plain;
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+
+  function renderCustom(){
+    if(!customState.hero) return;
+    customEmojiCtx.clearRect(0, 0, 512, 512);
+    drawEmojiSticker(customEmojiCtx, customState.hero, 256, 256, 430, -0.03);
+    drawCustomSticker(customStickerCtx, 512, customState);
+  }
+
+  function buildCustom(text){
+    var t = String(text || '').trim();
+    if(!t) t = '今天也要开心';
+    var res = detectMood(t);
+    var m = res.mood;
+    var faceTpl = m.faces[Math.floor(Math.random() * m.faces.length)];
+    var pal = m.palettes[Math.floor(Math.random() * m.palettes.length)];
+
+    var extras = (faceTpl.extras || []).slice();
+    var addedFeatures = [];
+    var FEATURES = [
+      ['眼镜','glasses'], ['墨镜','shades'], ['猫耳','catears'],
+      ['光环','halo'], ['恶魔角','horns'], ['胡子','mustache'],
+      ['腮红','blush'], ['眼泪','tears'], ['哭','tears'], ['汗','sweat']
+    ];
+    FEATURES.forEach(function(pair){
+      if(t.indexOf(pair[0]) !== -1 && extras.indexOf(pair[1]) === -1){
+        extras.push(pair[1]);
+        addedFeatures.push(pair[0]);
+      }
+    });
+    if(extras.indexOf('shades') !== -1){
+      extras = extras.filter(function(x){ return x !== 'glasses'; });
+    }
+    if(extras.indexOf('glasses') !== -1){
+      extras = extras.filter(function(x){ return x !== 'shades'; });
+    }
+
+    customState.text = t;
+    customState.face = {
+      skin: m.skin || '#FFCC4D',
+      eyes: faceTpl.eyes,
+      mouth: faceTpl.mouth,
+      brows: faceTpl.brows,
+      extras: extras
+    };
+    var hero = pickHero(t, m);
+    customState.hero = hero;
+    customState.emoji = hero;
+    customState.heroPool = (HEROES[m.key] || HEROES.plain).slice();
+
+    var count = Math.max(1, parseInt(customState.count, 10) || 10);
+    var base = m.emojis.filter(function(x){ return x !== hero; });
+    if(!base.length) base = m.emojis.slice();
+    if(count > 8 && typeof EMOJIS !== 'undefined'){
+      base = base.concat(EMOJIS.filter(function(x){ return base.indexOf(x) === -1; }));
+    }
+    var minis = [];
+    while(minis.length < count - 1){
+      var pool = base.slice();
+      for(var si=pool.length-1; si>0; si--){
+        var sj = Math.floor(Math.random() * (si+1));
+        var tmp = pool[si];
+        pool[si] = pool[sj];
+        pool[sj] = tmp;
+      }
+      for(var pi=0; pi<pool.length && minis.length < count-1; pi++){
+        minis.push(pool[pi]);
+      }
+    }
+    customState.minis = minis;
+
+    customState.palette = pal;
+    customState.decor = Math.floor(Math.random() * 3);
+    customState.matched = res.matched;
+    customState.moodLabel = m.label;
+    customState.moodKey = m.key;
+    customState.short = m.label.split(' / ')[0];
+    customState.variant = (customState.variant + 1) % 3;
+
+    $('moodHint').textContent = '匹配到「' + m.label + '」' +
+      (res.matched.length
+        ? '（关键词：' + res.matched.join('、') + '）'
+        : '（没命中关键词，用日常模板）') +
+      (addedFeatures.length ? '，识别到：' + addedFeatures.join('、') : '') +
+      ' · 规则匹配，不用 AI。';
+
+    $('customHint').textContent = '已生成 ' + count + ' 张贴纸：1 张主贴纸 + ' +
+      Math.max(0, count-1) + ' 张小贴纸。点「换一换」换配色和组合。';
+
+    renderCustom();
+  }
+
+  function saveCustom(kind){
+    if(!customState.hero){ toast('先生成一张'); return; }
+    var S = (kind === 'sticker' && customState.count > 16) ? 2048 : 1024;
+    var out = document.createElement('canvas');
+    out.width = out.height = S;
+    var c = out.getContext('2d');
+    if(kind === 'emoji'){
+      c.clearRect(0, 0, S, S);
+      drawEmojiSticker(c, customState.hero, S/2, S/2, S*0.84, -0.03);
+    } else {
+      drawCustomSticker(c, S, customState);
+    }
+    showResult(out.toDataURL('image/png'), 'custom-' + kind + '-' + stamp() + '.png');
+  }
+
+  var exampleRow = $('exampleRow');
+  CUSTOM_EXAMPLES.forEach(function(t){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = t;
+    b.onclick = function(){
+      $('customText').value = t;
+      buildCustom(t);
+    };
+    exampleRow.appendChild(b);
+  });
+
+  $('customGenerate').onclick = function(){
+    var t = $('customText').value.trim();
+    if(!t){ toast('先输入一句话'); $('customText').focus(); return; }
+    buildCustom(t);
+  };
+
+  $('customShuffle').onclick = function(){
+    var t = $('customText').value.trim();
+    buildCustom(t || customState.text || '今天也要开心');
+  };
+
+  $('customText').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){
+      e.preventDefault();
+      $('customGenerate').click();
+    }
+  });
+
+  $('jumpInput').onclick = function(){
+    var t = $('customText');
+    var y = Math.max(0, t.getBoundingClientRect().top + window.scrollY - 130);
+    window.scrollTo(0, y);
+    try{ t.focus({ preventScroll:true }); }catch(err){ t.focus(); }
+  };
+
+  $('saveCustomEmoji').onclick = function(){ saveCustom('emoji'); };
+  $('saveCustomSticker').onclick = function(){ saveCustom('sticker'); };
+
+  var customBgRow = $('customBgRow');
+  Array.prototype.forEach.call(customBgRow.children, function(btn){
+    btn.onclick = function(){
+      customState.transparent = btn.dataset.bg === 'transparent';
+      Array.prototype.forEach.call(customBgRow.children, function(b){
+        b.classList.toggle('active', b === btn);
+      });
+      if(customState.hero) renderCustom();
+    };
+  });
+
+  var countRow = $('countRow');
+  Array.prototype.forEach.call(countRow.children, function(btn){
+    btn.onclick = function(){
+      customState.count = parseInt(btn.dataset.count, 10) || 10;
+      Array.prototype.forEach.call(countRow.children, function(b){
+        b.classList.toggle('active', b === btn);
+      });
+      if(customState.text) buildCustom(customState.text);
+    };
+  });
+
+  var customStyleRow = $('customStyleRow');
+  Array.prototype.forEach.call(customStyleRow.children, function(btn){
+    btn.onclick = function(){
+      customState.style = btn.dataset.cstyle;
+      Array.prototype.forEach.call(customStyleRow.children, function(b){
+        b.classList.toggle('active', b === btn);
+      });
+      if(customState.hero) renderCustom();
+    };
+  });
+
+  $('shuffleHero').onclick = function(){
+    if(!customState.hero){ toast('先生成一张'); return; }
+    var pool = (customState.heroPool && customState.heroPool.length)
+      ? customState.heroPool
+      : ['😄','😎','😭'];
+    var next = customState.hero;
+    for(var i=0; i<12 && next === customState.hero; i++){
+      next = pool[Math.floor(Math.random()*pool.length)];
+    }
+    customState.hero = next;
+    customState.emoji = next;
+    renderCustom();
+  };
+
+  /* ============================================================
+     Tab 切换 & 初始化
+     ============================================================ */
+  function activateTab(name){
+    Array.prototype.forEach.call(tabs, function(b){
+      var on = b.dataset.tab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('faceTab').hidden = name !== 'face';
+    $('stickerTab').hidden = name !== 'sticker';
+    $('customTab').hidden = name !== 'custom';
+    if(name === 'sticker') renderSticker();
+    if(name === 'custom'){
+      if(!customState.hero){
+        $('customText').value = '尊嘟假嘟';
+        buildCustom('尊嘟假嘟');
+      } else {
+        renderCustom();
+      }
+    }
+  }
+
+  var tabs = document.querySelectorAll('.tab');
+  Array.prototype.forEach.call(tabs, function(btn){
+    btn.onclick = function(){ activateTab(btn.dataset.tab); };
+  });
+
+  buildFaceControls();
+  renderFace();
+  renderSticker();
+  activateTab('custom');
+})();
+</script>
+</body>
+</html>
