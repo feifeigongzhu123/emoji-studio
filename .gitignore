@@ -1,0 +1,5 @@
+.zcode-site/
+__pycache__/
+deploy.bat
+deploy_github.py
+serve.bat
